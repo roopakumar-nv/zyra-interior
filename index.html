@@ -36,6 +36,24 @@ h1{font-size:24px;margin:8px 0 4px}
 .work .amt{font-size:18px;font-weight:800;white-space:nowrap}
 .work .tap{color:var(--mut);font-size:11px;text-align:right;margin-top:3px}
 .empty{text-align:center;padding:44px 18px;border:1px dashed var(--line);border-radius:18px;color:var(--mut);margin-top:18px;line-height:1.6}
+.clientbar{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--sampleline);border-radius:16px;padding:13px 15px;margin:2px 0 14px;cursor:pointer;text-align:left;color:var(--txt)}
+.clientbar:active{background:var(--card2)}
+.avatar{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#171207;background:linear-gradient(135deg,#f0d49a,var(--gold) 60%,var(--gold2))}
+.clientbar .cinfo{flex:1;min-width:0}
+.clientbar .clabel{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.clientbar .cname{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clientbar .cphone{font-size:13px;color:var(--mut)}
+.clientbar .change{color:var(--gold);font-weight:800;font-size:14px;white-space:nowrap}
+.clientcard{width:100%;display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--line);border-radius:17px;padding:15px;margin:10px 0;cursor:pointer;text-align:left;color:var(--txt)}
+.clientcard.active{border-color:var(--gold);background:var(--goldsoft)}
+.clientcard .cinfo{flex:1;min-width:0}
+.clientcard .cname{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clientcard .cmeta{font-size:13px;color:var(--mut);margin-top:3px;line-height:1.45}
+.clientcard .ctotal{font-size:17px;font-weight:800;color:var(--gold);white-space:nowrap;text-align:right}
+.badge{display:inline-block;background:var(--gold);color:#171207;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;margin-top:5px}
+.cardbtns{display:flex;gap:16px;margin:-2px 4px 14px}
+.cardbtns button{background:none;border:0;color:var(--mut);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 2px}
+.cardbtns .del{color:var(--red)}
 .clearbtn{display:block;margin:26px auto 0;background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer;padding:10px}
 
 .workcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin:9px 0}
@@ -171,7 +189,7 @@ const DEF_PARTS=['Main Part','Side Part','Top Part','Bottom Part','Shelf','Drawe
 const MATERIALS=[['PVC Panel',145],['UPVC Window',420],['WPC Louvers',260],['MDF Board',180],['Gypsum Ceiling',95],['ACP Sheet',210],['Other',0]];
 const COLOURS=['White','Teak','Walnut','Grey','Black','Ivory'];
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const sample=()=>({client:'',sample:true,items:[
+const sampleItems=()=>[
 {id:'s1',room:'Hall / Living',work:'TV Wall',parts:[
 {id:'s1a',part:'Main Panel',material:'WPC Louvers',colour:'Walnut',w:10,wi:6,h:9,hi:0,qty:1,rate:260},
 {id:'s1b',part:'Side Panel',material:'PVC Panel',colour:'Teak',w:4,wi:0,h:9,hi:0,qty:1,rate:145},
@@ -179,11 +197,10 @@ const sample=()=>({client:'',sample:true,items:[
 {id:'s2',room:'Bedroom',work:'Wardrobe',parts:[
 {id:'s2a',part:'Doors',material:'MDF Board',colour:'Teak',w:8,wi:0,h:7,hi:0,qty:1,rate:180}]},
 {id:'s3',room:'Kitchen',work:'Wall Cabinets',parts:[
-{id:'s3a',part:'Main Cabinets',material:'PVC Panel',colour:'Ivory',w:9,wi:0,h:3,hi:0,qty:1,rate:145}]}]});
-function normalize(s){
-  if(!s||!Array.isArray(s.items))return sample();
+{id:'s3a',part:'Main Cabinets',material:'PVC Panel',colour:'Ivory',w:9,wi:0,h:3,hi:0,qty:1,rate:145}]}];
+function normalizeItems(items){
   const out=[];
-  for(const i of s.items){
+  for(const i of (Array.isArray(items)?items:[])){
     if(i&&Array.isArray(i.parts)){out.push({id:i.id||uid('w'),room:i.room||'Other',work:i.work||'Work',parts:i.parts.filter(p=>p&&typeof p==='object').map(p=>({id:p.id||uid('p'),part:p.part||'',material:p.material||'',colour:p.colour||'',w:+p.w||0,wi:+p.wi||0,h:+p.h||0,hi:+p.hi||0,qty:+p.qty||1,rate:+p.rate||0}))})}
     else if(i&&typeof i==='object'){ // old flat item -> one part; merge same room+work
       const part={id:i.id||uid('p'),part:i.part||'',material:i.material||'',colour:i.colour||'',w:+i.w||0,wi:+i.wi||0,h:+i.h||0,hi:+i.hi||0,qty:+i.qty||1,rate:+i.rate||0};
@@ -191,10 +208,29 @@ function normalize(s){
       if(ex)ex.parts.push(part);else out.push({id:uid('w'),room:i.room||'Other',work:i.work||'Work',parts:[part]});
     }
   }
-  return{client:s.client||'',sample:!!s.sample,items:out.filter(w=>w.parts.length)};
+  return out.filter(w=>w.parts.length);
 }
-let S;try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=sample()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function normalizeClient(c){
+  return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),sample:!!c.sample,items:normalizeItems(c.items)};
+}
+function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',sample:true,items:sampleItems()};return{clients:[c],activeId:c.id}}
+function normalizeDB(raw){
+  if(raw&&Array.isArray(raw.clients)&&raw.clients.length){
+    const clients=raw.clients.filter(c=>c&&typeof c==='object').map(normalizeClient);
+    if(!clients.length)return sampleDB();
+    const activeId=clients.some(c=>c.id===raw.activeId)?raw.activeId:clients[0].id;
+    return{clients,activeId};
+  }
+  if(raw&&Array.isArray(raw.items)){ // old single-client data -> first client, nothing lost
+    const c=normalizeClient(raw);
+    if(!c.name)c.name=c.sample?'Sample Client':'My Client';
+    return{clients:[c],activeId:c.id};
+  }
+  return sampleDB();
+}
+let DB;try{DB=normalizeDB(JSON.parse(localStorage.getItem(KEY)))}catch(e){DB=sampleDB()}
+let S=DB.clients.find(c=>c.id===DB.activeId)||DB.clients[0];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 save();
 const $=s=>document.querySelector(s);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -204,6 +240,9 @@ const amt=p=>sqft(p)*(+p.rate||0);
 const workAmt=w=>w.parts.reduce((a,p)=>a+amt(p),0);
 const roomAmt=ws=>ws.reduce((a,w)=>a+workAmt(w),0);
 const total=()=>S.items.reduce((a,w)=>a+workAmt(w),0);
+const clientTotal=c=>c.items.reduce((a,w)=>a+workAmt(w),0);
+const clientName=c=>(c.name||'').trim()||'New Client';
+const initial=c=>clientName(c).trim().charAt(0).toUpperCase()||'C';
 const partLabel=p=>p.part||p.material||'Part';
 const sizeTxt=p=>`${p.w}'${p.wi?p.wi+'"':''} × ${p.h}'${p.hi?p.hi+'"':''}${p.qty>1?' · Qty '+p.qty:''}`;
 let view='works';
@@ -214,10 +253,62 @@ function render(){
   $('#headTotal').textContent=money(total());
   $('#navWorks').className='navbtn'+(view==='works'?' on':'');
   $('#navSheet').className='navbtn'+(view==='sheet'?' on':'');
-  $('#main').innerHTML=view==='works'?worksHTML():sheetHTML();
+  $('#main').innerHTML=view==='works'?worksHTML():view==='sheet'?sheetHTML():view==='clients'?clientsHTML():clientFormHTML();
 }
+function clientBarHTML(){
+  return `<button class="clientbar noprint" onclick="go('clients')"><span class="avatar">${esc(initial(S))}</span>
+  <span class="cinfo"><span class="clabel">Client</span><div class="cname">${esc(clientName(S))}</div>${S.phone?`<div class="cphone">${esc(S.phone)}</div>`:''}</span>
+  <span class="change">Change ›</span></button>`;
+}
+function clientsHTML(){
+  let h=`<h1>Clients</h1><p class="sub">Each client has separate works, total and sheet. Tap a client to open.</p>
+  <button class="bigadd" onclick="startClientForm()">+ &nbsp;Add New Client</button>`;
+  for(const c of DB.clients){
+    const active=c.id===S.id, parts=c.items.reduce((a,w)=>a+w.parts.length,0);
+    h+=`<button class="clientcard ${active?'active':''}" onclick="switchClient('${c.id}')">
+      <span class="avatar">${esc(initial(c))}</span>
+      <span class="cinfo"><div class="cname">${esc(clientName(c))}</div>
+      <div class="cmeta">${c.phone?esc(c.phone)+'<br>':''}${c.items.length} work${c.items.length!==1?'s':''} · ${parts} part${parts!==1?'s':''}</div>
+      ${active?'<span class="badge">OPEN NOW</span>':''}</span>
+      <span class="ctotal">${money(clientTotal(c))}</span></button>
+    <div class="cardbtns"><button onclick="startClientForm('${c.id}')">Edit name / phone</button>
+    <button class="del" onclick="askDeleteClient('${c.id}')">Delete client</button></div>`;
+  }
+  return h;
+}
+let editingClientId=null;
+function startClientForm(id){editingClientId=id||null;view='clientForm';render();window.scrollTo(0,0);
+  const n=$('#cfName');if(n)n.focus()}
+function clientFormHTML(){
+  const c=editingClientId?DB.clients.find(x=>x.id===editingClientId):null;
+  return `<h1>${c?'Edit Client':'New Client'}</h1><p class="sub">${c?'Change name or phone number.':'This client gets separate works and a separate sheet.'}</p>
+  <label for="cfName">Client name</label>
+  <input id="cfName" placeholder="e.g. Kumar Residence" value="${esc(c?c.name:'')}" autocomplete="name">
+  <label for="cfPhone">Phone number (optional)</label>
+  <input id="cfPhone" type="tel" inputmode="tel" placeholder="e.g. 98765 43210" value="${esc(c?c.phone:'')}" autocomplete="tel">
+  <p class="qsub" style="margin:12px 0 0">With a phone number, the WhatsApp sheet goes directly to that number.</p>
+  <p class="err" id="cfErr"></p>
+  <button class="next" style="margin-top:14px" onclick="saveClientForm()">${c?'Save Changes':'Add Client'} ✓</button>
+  <button class="ghost" onclick="go('clients')">Cancel</button>`;
+}
+function saveClientForm(){
+  const name=($('#cfName').value||'').trim(), phone=($('#cfPhone').value||'').trim();
+  if(!name){$('#cfErr').textContent='Type the client name.';return}
+  if(phone&&phone.replace(/\D/g,'').length<10){$('#cfErr').textContent='Check the phone number.';return}
+  if(editingClientId){const c=DB.clients.find(x=>x.id===editingClientId);if(c){c.name=name;c.phone=phone;c.sample=false}}
+  else{const c={id:uid('c'),name,phone,sample:false,items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
+  save();toast(editingClientId?'Client saved ✓':'Client added ✓');editingClientId=null;go('works');
+}
+function switchClient(id){const c=DB.clients.find(x=>x.id===id);if(!c)return;
+  DB.activeId=id;S=c;save();go('works');toast(clientName(c)+' open ✓')}
+function askDeleteClient(id){const c=DB.clients.find(x=>x.id===id);if(!c)return;
+  if(DB.clients.length<=1)return toast('Keep at least one client');
+  showModal('Delete '+clientName(c)+'?',`This client and all ${c.items.length} work(s) will be removed. This cannot be undone.`,'Delete Client',()=>{
+    DB.clients=DB.clients.filter(x=>x.id!==id);
+    if(DB.activeId===id){DB.activeId=DB.clients[0].id;S=DB.clients[0]}
+    save();render();toast('Client deleted')})}
 function worksHTML(){
-  let h=`<h1>Works</h1><p class="sub">One work can have many parts. Each part is measured separately.</p>
+  let h=`<h1>Works</h1>${clientBarHTML()}<p class="sub">One work can have many parts. Each part is measured separately.</p>
   <button class="bigadd" onclick="startAdd()">+ &nbsp;Add Measurement</button>`;
   if(S.sample&&S.items.length)h+=`<div class="samplebar"><span>Sample works shown for demo.</span><button onclick="askClear()">Clear sample</button></div>`;
   if(!S.items.length)return h+`<div class="empty">No works yet.<br>Tap <b>Add Measurement</b> to start.</div>`;
@@ -245,12 +336,14 @@ function sheetHTML(){
         rows+=`<div class="spart"><div>${esc(partLabel(p))}<small>${esc(p.material)}${p.colour?' · '+esc(p.colour):''}</small></div><b>${money(amt(p))}</b></div>`;
     }
   }
-  return `<h1 class="noprint">Client Sheet</h1><p class="sub noprint">This is what the client sees. Your rate is never shown.</p>
-  <div class="noprint"><label for="clientName">Client name (optional)</label>
-  <input id="clientName" placeholder="e.g. Kumar Residence" value="${esc(S.client||'')}" oninput="S.client=this.value;save();document.getElementById('sheetClient').textContent=this.value||'Estimate'"></div>
+  return `<h1 class="noprint">Client Sheet</h1>${clientBarHTML()}<p class="sub noprint">This is what ${esc(clientName(S))} sees. Your rate is never shown.</p>
+  <div class="noprint"><label for="clientName">Client name</label>
+  <input id="clientName" placeholder="e.g. Kumar Residence" value="${esc(S.name||'')}" oninput="S.name=this.value;save();document.getElementById('sheetClient').textContent=this.value||'Estimate'">
+  <label for="clientPhone">Phone number (optional)</label>
+  <input id="clientPhone" type="tel" inputmode="tel" placeholder="e.g. 98765 43210" value="${esc(S.phone||'')}" oninput="S.phone=this.value;save()"></div>
   <div class="sheet" id="sheetBox">
     <div class="slogo">ZYRA</div><div class="ssub">INTERIOR</div>
-    <div class="meta"><span id="sheetClient">${esc(S.client||'Estimate')}</span><span>${date}</span></div>
+    <div class="meta"><span id="sheetClient">${esc(S.name||'Estimate')}</span><span>${date}</span></div>
     ${rows}
     <div class="stotal"><span>Total</span><span>${money(total())}</span></div>
     <p class="snote">Thank you. Final amount may change if measurements or material change.</p>
@@ -262,7 +355,7 @@ function sheetHTML(){
   </div>`;
 }
 function sheetText(){
-  let t=`ZYRA INTERIOR\n${S.client?S.client+'\n':''}Estimate\n`;
+  let t=`ZYRA INTERIOR\n${S.name?S.name+'\n':''}Estimate\n`;
   for(const[room,works]of groups()){
     t+=`\n${room} — ${money(roomAmt(works))}\n`;
     for(const w of works){
@@ -272,7 +365,9 @@ function sheetText(){
   }
   return t+`\nTotal: ${money(total())}\n\nThank you.`;
 }
-function shareWA(){if(!S.items.length)return toast('Add a work first');window.open('https://wa.me/?text='+encodeURIComponent(sheetText()),'_blank')}
+function shareWA(){if(!S.items.length)return toast('Add a work first');
+  let digits=(S.phone||'').replace(/\D/g,'');if(digits.length===10)digits='91'+digits;
+  window.open('https://wa.me/'+(digits.length>=11?digits:'')+'?text='+encodeURIComponent(sheetText()),'_blank')}
 async function copySheet(){if(!S.items.length)return toast('Add a work first');
   try{await navigator.clipboard.writeText(sheetText());toast('Sheet copied ✓')}
   catch(e){const ta=document.createElement('textarea');ta.value=sheetText();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Sheet copied ✓')}}
@@ -365,8 +460,8 @@ function askDelete(){showModal('Delete this part?','This part measurement will b
   const w=S.items.find(x=>x.id===W.workId);
   if(w){w.parts=w.parts.filter(p=>p.id!==W.partId);if(!w.parts.length)S.items=S.items.filter(x=>x.id!==w.id)}
   save();closeWiz();toast('Deleted')})}
-function askClear(){showModal('Clear all works?','All measurements will be removed. This cannot be undone.','Clear All',()=>{
-  S={client:S.client||'',sample:false,items:[]};save();render();toast('Cleared')})}
+function askClear(){showModal('Clear works for '+clientName(S)+'?',(S.sample?'Sample works will be removed. Other clients are not touched.':'All measurements for this client will be removed. Other clients are not touched.'),'Clear',()=>{
+  if(S.sample){S.name='';S.phone=''}S.sample=false;S.items=[];save();render();toast('Cleared')})}
 function showModal(title,msg,btn,fn){$('#mbox').innerHTML=`<h3>${esc(title)}</h3><p>${esc(msg)}</p>
   <button class="danger" id="mYes">${esc(btn)}</button><button class="cancel" onclick="hideModal()">Cancel</button>`;
   $('#modal').classList.add('open');$('#mYes').onclick=()=>{hideModal();fn()}}
