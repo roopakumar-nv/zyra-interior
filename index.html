@@ -212,14 +212,16 @@ input:focus{border-color:var(--gold)}
 .done .bigamt{font-size:28px;color:var(--gold);font-weight:800;margin:8px 0 20px}
 .ghost{width:100%;background:var(--card);border:1.5px solid var(--line);color:var(--txt);border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;margin-top:9px}
 /* client sheet */
+.sheettable,.sheettable tbody,.sheettable tr,.sheettable td{display:block}.sheettable thead{display:none}
 .sheet{background:#fffdf8;color:#2b2018;border-radius:17px;padding:21px 15px 18px;margin-top:12px;box-shadow:var(--shadow);border:1px solid #eadfc8}
 .sheet .slogo{font-family:Georgia,serif;letter-spacing:.32em;font-size:19px;font-weight:700;text-align:center}
 .sheet .ssub{text-align:center;font-size:10px;letter-spacing:.5em;color:#a07c2c;font-weight:800;margin:3px 0 5px}
 .sheet .stag{text-align:center;font-size:12.5px;color:#8a7a63;margin:0 0 13px}
-.sheet .meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#555;border-top:1.5px solid #2b2018;border-bottom:1px solid #e7dcc4;padding:9px 12px;margin-bottom:4px}
+.sheet .meta{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#555;border-top:1.5px solid #2b2018;border-bottom:1px solid #e7dcc4;padding:9px 12px;margin-bottom:9px}
 .sheet .meta b{color:#2b2018;font-size:15px}
 .sheet .meta small{display:block;color:#8a7a63;margin-top:2px;font-size:12px}
 .sheet .meta .mdate{text-align:right;white-space:nowrap}
+.sheet .meta+.sroom{margin-top:24px}
 .sroom{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#3a2a1c,#241a10);color:#f7ead2;border-radius:11px;padding:9px 12px;margin:15px 0 2px}
 .sroom .rname{font-weight:800;font-size:15px;letter-spacing:.01em}
 .sroom .rname i{font-style:normal;color:#d9b96a;margin-right:7px}
@@ -284,9 +286,11 @@ input:focus{border-color:var(--gold)}
 @media(max-width:599px){.tile:last-child:nth-child(odd){grid-column:1/-1}}
 @media(min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)}.chips{grid-template-columns:repeat(6,1fr)}}
 @page{size:A4;margin:19mm 13mm 15mm;
- @top-left{content:"ZYRA INTERIOR · " var(--pname,"Estimate");font:700 11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#8a7a63;letter-spacing:.14em;vertical-align:bottom;padding-bottom:8px}
- @top-right{content:"ESTIMATE";font:700 11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#8a7a63;letter-spacing:.14em;vertical-align:bottom;padding-bottom:8px}
+ @top-left{content:"ZYRA INTERIOR · " var(--pname,"Estimate");font:700 11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#8a7a63;letter-spacing:.14em;vertical-align:bottom;padding-bottom:8px;background:linear-gradient(#e7dcc4,#e7dcc4) bottom/100% 1px no-repeat}
+ @top-center{content:"";background:linear-gradient(#e7dcc4,#e7dcc4) bottom/100% 1px no-repeat}
+ @top-right{content:"ESTIMATE";font:700 11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#8a7a63;letter-spacing:.14em;vertical-align:bottom;padding-bottom:8px;background:linear-gradient(#e7dcc4,#e7dcc4) bottom/100% 1px no-repeat}
  @bottom-center{content:"ZYRA INTERIOR · ESTIMATE";font:11px -apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#8a7a63;letter-spacing:.18em;vertical-align:top;padding-top:8px}}
+@page:first{ @top-left{background:none} @top-center{background:none} @top-right{background:none} }
 @media print{
  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
  html,body{background:#fffdf8!important}
@@ -295,6 +299,13 @@ input:focus{border-color:var(--gold)}
  .sheet{box-shadow:none;border:0;border-radius:0;margin:0;padding:0;background:#fffdf8}
  .sroom,.swork,.spart,.sitemadj,.sline,.stotal{break-inside:avoid;page-break-inside:avoid}
  .sroom,.swork{break-after:avoid;page-break-after:avoid}
+ .sheet .meta+.sroom{margin-top:24px}
+ .sheettable{display:table;width:100%;border-collapse:collapse}
+ .sheettable thead{display:table-header-group}
+ .sheettable tbody{display:table-row-group}
+ .sheettable tr{display:table-row}
+ .sheettable td{display:table-cell;padding:0}
+ .phspacer{height:24px;border-top:1px solid #e7dcc4}
  .ssummary{break-inside:avoid;page-break-inside:avoid}
 }
 </style></head>
@@ -751,12 +762,14 @@ function sheetHTML(){
   <div class="roundbox" id="roundBox">${roundControlsHTML()}</div>
   <button class="ghost" id="sheetPayBtn" style="margin-top:12px" onclick="go('payments')">₹ Payments — Received ${money(paidTotal())} · Balance ${money(balanceTotal())}</button></div>
   <div class="sheet" id="sheetBox">
+    <table class="sheettable"><thead><tr><td><div class="phspacer"></div></td></tr></thead><tbody><tr><td>
     <div class="slogo">ZYRA</div><div class="ssub">INTERIOR</div>
     <p class="stag">Your home, measured with care.</p>
     <div class="meta"><span><b id="sheetClient">${esc(S.name||'Estimate')}</b>${S.locality?`<small>${esc(S.locality)}</small>`:''}</span><span class="mdate">Estimate<small>${date}</small></span></div>
     ${rows}
     <div class="ssummary" id="sheetSummary">${summaryHTML()}</div>
     <p class="snote">Thank you for choosing us. Final amount may change only if measurements or material change.</p>
+    </td></tr></tbody></table>
   </div>
   <div class="sharegrid noprint">
     <button class="wa wide" onclick="shareWAOptions()">WhatsApp Share</button>
@@ -850,12 +863,14 @@ async function buildPdfBlob(){
     cv=document.createElement('canvas');cv.width=1190;cv.height=1684;ctx=cv.getContext('2d');
     ctx.setTransform(1190/PW,0,0,1684/PH,0,0);
     ctx.fillStyle='#fffdf8';ctx.fillRect(0,0,PW,PH);
-    pageNo++;y=TOP;
+    pageNo++;y=first?TOP:TOP+24;
     /* running header — same on every page, like print */
     ctx.fillStyle='#8a7a63';ctx.font=F(700,11);try{ctx.letterSpacing='1.5px'}catch(e){}
-    ctx.textAlign='left';ctx.fillText('ZYRA INTERIOR · '+(S.name||'Estimate'),M,34);
-    ctx.textAlign='right';ctx.fillText('ESTIMATE',PW-M,34);
+    ctx.textAlign='left';ctx.fillText('ZYRA INTERIOR · '+(S.name||'Estimate'),M,52);
+    ctx.textAlign='right';ctx.fillText('ESTIMATE',PW-M,52);
     try{ctx.letterSpacing='0px'}catch(e){}
+    if(!first){/* header line + spacing, page 2 onwards — same as print */
+      ctx.strokeStyle='#e7dcc4';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(M,72);ctx.lineTo(PW-M,72);ctx.stroke();}
     /* footer */
     ctx.textAlign='center';ctx.font=F(400,11);try{ctx.letterSpacing='2px'}catch(e){}
     ctx.fillText('ZYRA INTERIOR · ESTIMATE',PW/2,PH-21);
@@ -882,7 +897,7 @@ async function buildPdfBlob(){
       ctx.textAlign='right';ctx.fillText(date,PW-M-12,y+40);
       y+=49;
       ctx.strokeStyle='#e7dcc4';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(PW-M,y);ctx.stroke();
-      y+=4;
+      y+=9; /* line -> first room gap 24, same as screen/print */
     }
   }
   function need(h){if(y+h>BOT)newPage(false)}
@@ -1015,6 +1030,22 @@ function saveBlob(blob,name){
   document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
 }
+let lastPdfFile=null;
+async function shareWAPDF(){if(!S.items.length)return toast('Add a work first');
+  toast('Preparing PDF…');
+  let file;try{file=await makePdfFile()}catch(e){return toast('PDF ready aagala, marupadiyum try pannunga')}
+  lastPdfFile=file;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'ZYRA Interior Estimate',text:'ZYRA Interior estimate for '+clientName(S)});return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  /* fallback: download + clear next step */
+  saveBlob(file,file.name);
+  $('#mbox').innerHTML=`<h3>PDF downloaded ✓</h3><p>Print layout PDF <b>${esc(file.name)}</b> download aachu. WhatsApp open panni, chat-la <b>attach (📎) → Document</b> select panni indha PDF anuppunga.</p>
+  <button class="primary" onclick="hideModal();window.open('https://wa.me/${waDigits()}','_blank')">Open WhatsApp</button>
+  <button class="menuitem" onclick="if(lastPdfFile)saveBlob(lastPdfFile,lastPdfFile.name)">Download PDF again</button>
+  <button class="cancel" onclick="hideModal()">Done</button>`;
+  $('#modal').classList.add('open')}
 async function copySheet(){if(!S.items.length)return toast('Add a work first');
   try{await navigator.clipboard.writeText(sheetText());toast('Sheet copied ✓')}
   catch(e){const ta=document.createElement('textarea');ta.value=sheetText();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Sheet copied ✓')}}
