@@ -32,6 +32,25 @@ h1{font-size:24px;margin:8px 0 4px}
 .work .tap{color:var(--mut);font-size:11px;text-align:right;margin-top:3px}
 .empty{text-align:center;padding:44px 18px;border:1px dashed var(--line);border-radius:18px;color:var(--mut);margin-top:18px;line-height:1.6}
 .clearbtn{display:block;margin:26px auto 0;background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer;padding:10px}
+
+.workcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;margin:9px 0}
+.workhead{display:flex;justify-content:space-between;gap:12px;align-items:center;padding-bottom:11px;border-bottom:1px solid var(--line)}
+.workhead h3{margin:0 0 3px;font-size:17px}
+.workhead p{margin:0;color:var(--mut);font-size:12.5px}
+.workhead .amt{font-size:19px;font-weight:800;color:var(--gold);white-space:nowrap}
+.partrow{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid #22222f;cursor:pointer}
+.partrow:active{background:var(--card2)}
+.partrow h4{margin:0 0 3px;font-size:15px}
+.partrow p{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+.partrow .pamt{font-size:16px;font-weight:800;white-space:nowrap}
+.partrow .tap{color:var(--mut);font-size:11px;text-align:right;margin-top:3px}
+.addpart{width:100%;margin-top:12px;background:none;border:1.5px dashed #4a3d1e;color:#ecd9ac;border-radius:13px;padding:13px;font-size:14.5px;font-weight:800;cursor:pointer}
+.addpart:active{background:#211c11}
+.swork{display:flex;justify-content:space-between;gap:14px;padding:11px 0 3px;font-size:15px;font-weight:800}
+.swork b{white-space:nowrap}
+.spart{display:flex;justify-content:space-between;gap:14px;padding:7px 0 7px 16px;border-bottom:1px solid #eee;font-size:14px;color:#333}
+.spart small{display:block;color:#777;margin-top:2px}
+.spart b{white-space:nowrap}
 /* bottom nav */
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(13,13,20,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:20}
 .navin{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;gap:10px}
@@ -134,23 +153,56 @@ const WORKS={'Hall / Living':['TV Wall','False Ceiling','Wall Panel','Crockery U
 'Balcony':['Sliding Window','Sliding Door','Railing','False Ceiling','Wall Panel','Other'],
 'Staircase':['Wall Panel','Railing','Storage','False Ceiling','Other'],
 'Other':['Wall Panel','False Ceiling','Window','Door','Wardrobe','Other']};
+const PARTS={'TV Wall':['Main Panel','Side Panel','Shelf','Drawer Unit','Frame','Light Strip','Other'],
+'Wardrobe':['Doors','Loft','Side Panel','Drawer','Mirror','Other'],
+'False Ceiling':['Main Ceiling','Border','Light Cove','Other'],
+'Wall Panel':['Main Panel','Side Panel','Frame','Other'],
+'Base Cabinets':['Main Cabinets','Drawer Unit','Sink Unit','Other'],
+'Wall Cabinets':['Main Cabinets','Shelf','Glass Door','Other'],
+'Window':['Frame','Glass','Shutter','Other'],'Sliding Window':['Frame','Glass','Shutter','Other'],
+'Door':['Frame','Shutter','Other'],'Sliding Door':['Frame','Glass','Shutter','Other']};
+const DEF_PARTS=['Main Part','Side Part','Top Part','Bottom Part','Shelf','Drawer','Other'];
 const MATERIALS=[['PVC Panel',145],['UPVC Window',420],['WPC Louvers',260],['MDF Board',180],['Gypsum Ceiling',95],['ACP Sheet',210],['Other',0]];
 const COLOURS=['White','Teak','Walnut','Grey','Black','Ivory'];
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sample=()=>({client:'',sample:true,items:[
-{id:'s1',room:'Hall / Living',work:'TV Wall',material:'WPC Louvers',colour:'Walnut',w:10,wi:6,h:9,hi:0,qty:1,rate:260},
-{id:'s2',room:'Bedroom',work:'Wardrobe',material:'MDF Board',colour:'Teak',w:8,wi:0,h:7,hi:0,qty:1,rate:180},
-{id:'s3',room:'Kitchen',work:'Wall Cabinets',material:'PVC Panel',colour:'Ivory',w:9,wi:0,h:3,hi:0,qty:1,rate:145}]});
-let S;try{S=JSON.parse(localStorage.getItem(KEY));if(!S||!Array.isArray(S.items))throw 0}catch(e){S=sample()}
+{id:'s1',room:'Hall / Living',work:'TV Wall',parts:[
+{id:'s1a',part:'Main Panel',material:'WPC Louvers',colour:'Walnut',w:10,wi:6,h:9,hi:0,qty:1,rate:260},
+{id:'s1b',part:'Side Panel',material:'PVC Panel',colour:'Teak',w:4,wi:0,h:9,hi:0,qty:1,rate:145},
+{id:'s1c',part:'Shelf',material:'MDF Board',colour:'Walnut',w:6,wi:0,h:1,hi:6,qty:1,rate:180}]},
+{id:'s2',room:'Bedroom',work:'Wardrobe',parts:[
+{id:'s2a',part:'Doors',material:'MDF Board',colour:'Teak',w:8,wi:0,h:7,hi:0,qty:1,rate:180}]},
+{id:'s3',room:'Kitchen',work:'Wall Cabinets',parts:[
+{id:'s3a',part:'Main Cabinets',material:'PVC Panel',colour:'Ivory',w:9,wi:0,h:3,hi:0,qty:1,rate:145}]}]});
+function normalize(s){
+  if(!s||!Array.isArray(s.items))return sample();
+  const out=[];
+  for(const i of s.items){
+    if(i&&Array.isArray(i.parts)){out.push({id:i.id||uid('w'),room:i.room||'Other',work:i.work||'Work',parts:i.parts.filter(p=>p&&typeof p==='object').map(p=>({id:p.id||uid('p'),part:p.part||'',material:p.material||'',colour:p.colour||'',w:+p.w||0,wi:+p.wi||0,h:+p.h||0,hi:+p.hi||0,qty:+p.qty||1,rate:+p.rate||0}))})}
+    else if(i&&typeof i==='object'){ // old flat item -> one part; merge same room+work
+      const part={id:i.id||uid('p'),part:i.part||'',material:i.material||'',colour:i.colour||'',w:+i.w||0,wi:+i.wi||0,h:+i.h||0,hi:+i.hi||0,qty:+i.qty||1,rate:+i.rate||0};
+      const ex=out.find(x=>x.room===(i.room||'Other')&&x.work===(i.work||'Work'));
+      if(ex)ex.parts.push(part);else out.push({id:uid('w'),room:i.room||'Other',work:i.work||'Work',parts:[part]});
+    }
+  }
+  return{client:s.client||'',sample:!!s.sample,items:out.filter(w=>w.parts.length)};
+}
+let S;try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=sample()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+save();
 const $=s=>document.querySelector(s);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
-const sqft=i=>(+i.w+(+i.wi||0)/12)*(+i.h+(+i.hi||0)/12)*(+i.qty||1);
-const amt=i=>sqft(i)*(+i.rate||0);
-const total=()=>S.items.reduce((a,i)=>a+amt(i),0);
+const sqft=p=>(+p.w+(+p.wi||0)/12)*(+p.h+(+p.hi||0)/12)*(+p.qty||1);
+const amt=p=>sqft(p)*(+p.rate||0);
+const workAmt=w=>w.parts.reduce((a,p)=>a+amt(p),0);
+const roomAmt=ws=>ws.reduce((a,w)=>a+workAmt(w),0);
+const total=()=>S.items.reduce((a,w)=>a+workAmt(w),0);
+const partLabel=p=>p.part||p.material||'Part';
+const sizeTxt=p=>`${p.w}'${p.wi?p.wi+'"':''} × ${p.h}'${p.hi?p.hi+'"':''}${p.qty>1?' · Qty '+p.qty:''}`;
 let view='works';
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
-function groups(){const m=new Map();S.items.forEach(i=>{if(!m.has(i.room))m.set(i.room,[]);m.get(i.room).push(i)});return[...m.entries()]}
+function groups(){const m=new Map();S.items.forEach(w=>{if(!m.has(w.room))m.set(w.room,[]);m.get(w.room).push(w)});return[...m.entries()]}
 function go(v){view=v;render();window.scrollTo(0,0)}
 function render(){
   $('#headTotal').textContent=money(total());
@@ -159,13 +211,18 @@ function render(){
   $('#main').innerHTML=view==='works'?worksHTML():sheetHTML();
 }
 function worksHTML(){
-  let h=`<h1>Works</h1><p class="sub">Add each measurement. Amount calculates automatically.</p>
+  let h=`<h1>Works</h1><p class="sub">One work can have many parts. Each part is measured separately.</p>
   <button class="bigadd" onclick="startAdd()">+ &nbsp;Add Measurement</button>`;
   if(S.sample&&S.items.length)h+=`<div class="samplebar"><span>Sample works shown for demo.</span><button onclick="askClear()">Clear sample</button></div>`;
   if(!S.items.length)return h+`<div class="empty">No works yet.<br>Tap <b>Add Measurement</b> to start.</div>`;
-  for(const[room,items]of groups()){
-    h+=`<div class="room"><h2>${esc(room)}</h2><span>${money(items.reduce((a,i)=>a+amt(i),0))}</span></div>`;
-    for(const i of items)h+=`<div class="work" onclick="startEdit('${i.id}')"><div><h3>${esc(i.work)}</h3><p>${esc(i.material)}${i.colour?' · '+esc(i.colour):''}<br>${i.w}'${i.wi?i.wi+'"':''} × ${i.h}'${i.hi?i.hi+'"':''}${i.qty>1?' · Qty '+i.qty:''}</p></div><div><div class="amt">${money(amt(i))}</div><div class="tap">tap to edit</div></div></div>`;
+  for(const[room,works]of groups()){
+    h+=`<div class="room"><h2>${esc(room)}</h2><span>${money(roomAmt(works))}</span></div>`;
+    for(const w of works){
+      h+=`<div class="workcard"><div class="workhead"><div><h3>${esc(w.work)}</h3><p>${w.parts.length} part${w.parts.length>1?'s':''}</p></div><div class="amt">${money(workAmt(w))}</div></div>`;
+      for(const p of w.parts)
+        h+=`<div class="partrow" onclick="startEditPart('${w.id}','${p.id}')"><div><h4>${esc(partLabel(p))}</h4><p>${esc(p.material)}${p.colour?' · '+esc(p.colour):''}<br>${sizeTxt(p)}</p></div><div><div class="pamt">${money(amt(p))}</div><div class="tap">tap to edit</div></div></div>`;
+      h+=`<button class="addpart" onclick="startAddPart('${w.id}')">+ Add part to ${esc(w.work)}</button></div>`;
+    }
   }
   h+=`<button class="clearbtn" onclick="askClear()">Clear all works</button>`;
   return h;
@@ -174,9 +231,13 @@ function sheetHTML(){
   const date=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
   let rows='';
   if(!S.items.length)rows=`<div class="empty" style="color:#888;border-color:#ddd">No works yet. Add a measurement first.</div>`;
-  for(const[room,items]of groups()){
-    rows+=`<div class="sroom"><span>${esc(room)}</span><span>${money(items.reduce((a,i)=>a+amt(i),0))}</span></div>`;
-    for(const i of items)rows+=`<div class="srow"><div>${esc(i.work)}<small>${esc(i.material)}${i.colour?' · '+esc(i.colour):''}</small></div><b>${money(amt(i))}</b></div>`;
+  for(const[room,works]of groups()){
+    rows+=`<div class="sroom"><span>${esc(room)}</span><span>${money(roomAmt(works))}</span></div>`;
+    for(const w of works){
+      rows+=`<div class="swork"><span>${esc(w.work)}</span><b>${money(workAmt(w))}</b></div>`;
+      for(const p of w.parts)
+        rows+=`<div class="spart"><div>${esc(partLabel(p))}<small>${esc(p.material)}${p.colour?' · '+esc(p.colour):''}</small></div><b>${money(amt(p))}</b></div>`;
+    }
   }
   return `<h1 class="noprint">Client Sheet</h1><p class="sub noprint">This is what the client sees. Your rate is never shown.</p>
   <div class="noprint"><label for="clientName">Client name (optional)</label>
@@ -196,9 +257,12 @@ function sheetHTML(){
 }
 function sheetText(){
   let t=`ZYRA INTERIOR\n${S.client?S.client+'\n':''}Estimate\n`;
-  for(const[room,items]of groups()){
-    t+=`\n${room} — ${money(items.reduce((a,i)=>a+amt(i),0))}\n`;
-    for(const i of items)t+=`• ${i.work} (${i.material}${i.colour?', '+i.colour:''}) — ${money(amt(i))}\n`;
+  for(const[room,works]of groups()){
+    t+=`\n${room} — ${money(roomAmt(works))}\n`;
+    for(const w of works){
+      t+=`${w.work} — ${money(workAmt(w))}\n`;
+      for(const p of w.parts)t+=`  • ${partLabel(p)} (${p.material}${p.colour?', '+p.colour:''}) — ${money(amt(p))}\n`;
+    }
   }
   return t+`\nTotal: ${money(total())}\n\nThank you.`;
 }
@@ -206,25 +270,36 @@ function shareWA(){if(!S.items.length)return toast('Add a work first');window.op
 async function copySheet(){if(!S.items.length)return toast('Add a work first');
   try{await navigator.clipboard.writeText(sheetText());toast('Sheet copied ✓')}
   catch(e){const ta=document.createElement('textarea');ta.value=sheetText();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Sheet copied ✓')}}
-/* ---- wizard ---- */
+/* ---- wizard: Room -> Work -> Part -> Material -> Size ---- */
 let W=null;
-function startAdd(){W={step:1,editId:null,d:{room:'',work:'',material:'',colour:'',w:'',wi:'',h:'',hi:'',qty:1,rate:''}};openWiz()}
-function startEdit(id){const i=S.items.find(x=>x.id===id);if(!i)return;W={step:1,editId:id,d:{...i}};openWiz()}
+const blankPart=()=>({part:'',customPart:'',material:'',colour:'',w:'',wi:'',h:'',hi:'',qty:1,rate:''});
+function startAdd(){W={step:1,workId:null,partId:null,locked:false,d:{room:'',customRoom:'',work:'',customWork:'',...blankPart()}};openWiz()}
+function startAddPart(workId){const w=S.items.find(x=>x.id===workId);if(!w)return;
+  W={step:3,workId,partId:null,locked:true,d:{room:w.room,customRoom:'',work:w.work,customWork:'',...blankPart()}};openWiz()}
+function startEditPart(workId,partId){const w=S.items.find(x=>x.id===workId);if(!w)return;const p=w.parts.find(x=>x.id===partId);if(!p)return;
+  const known=(PARTS[w.work]||DEF_PARTS).includes(p.part);
+  W={step:3,workId,partId,locked:true,d:{room:w.room,customRoom:'',work:w.work,customWork:'',...p,part:known?p.part:(p.part?'Other':''),customPart:known?'':(p.part||'')}};openWiz()}
 function openWiz(){$('#wiz').classList.add('open');document.body.style.overflow='hidden';drawWiz()}
 function closeWiz(){$('#wiz').classList.remove('open');document.body.style.overflow='';W=null;render()}
-function wizBack(){if(W.step===1)closeWiz();else{W.step--;drawWiz()}}
+function wizBack(){if(W.step===1||(W.locked&&W.step===3))closeWiz();else{W.step--;drawWiz()}}
+const roomName=d=>d.room==='Other'?(d.customRoom||'Room'):d.room;
+const workName=d=>d.work==='Other'?(d.customWork||'Work'):d.work;
+const partName=d=>d.part==='Other'?(d.customPart||''):d.part;
+const matName=d=>d.material==='Other'?(d.customMat||'Material'):d.material;
 function drawWiz(){
   const d=W.d,s=W.step;
   let body='';
   if(s===1){body=`<h2 class="q">Which room?</h2><p class="qsub">Tap one.</p><div class="tiles">${ROOMS.map(r=>`<button class="tile ${d.room===r?'sel':''}" onclick="pickRoom('${r}')">${r}</button>`).join('')}</div>
     ${d.room==='Other'?`<label>Room name</label><input id="customRoom" placeholder="e.g. Office" value="${esc(d.customRoom||'')}">`:''}`}
-  else if(s===2){const list=WORKS[d.room]||WORKS.Other;body=`<h2 class="q">What work?</h2><p class="qsub">${esc(d.room==='Other'?(d.customRoom||'Room'):d.room)} — tap one.</p><div class="tiles">${list.map(w=>`<button class="tile ${d.work===w?'sel':''}" onclick="pickWork('${w}')">${w}</button>`).join('')}</div>
+  else if(s===2){const list=WORKS[d.room]||WORKS.Other;body=`<h2 class="q">What work?</h2><p class="qsub">${esc(roomName(d))} — tap one. Parts come next.</p><div class="tiles">${list.map(w=>`<button class="tile ${d.work===w?'sel':''}" onclick="pickWork('${w}')">${w}</button>`).join('')}</div>
     ${d.work==='Other'?`<label>Work name</label><input id="customWork" placeholder="e.g. TV Unit" value="${esc(d.customWork||'')}">`:''}`}
-  else if(s===3){body=`<h2 class="q">Which material?</h2><p class="qsub">Tap one. Colour is optional.</p><div class="tiles">${MATERIALS.map(([m])=>`<button class="tile ${d.material===m?'sel':''}" onclick="pickMat('${m}')">${m}</button>`).join('')}</div>
+  else if(s===3){const list=PARTS[workName(d)]||DEF_PARTS;body=`<h2 class="q">Which part of ${esc(workName(d))}?</h2><p class="qsub">${esc(roomName(d))} · ${esc(workName(d))} — each part is measured separately. No parts? Just tap Continue.</p><div class="tiles">${list.map(p=>`<button class="tile ${d.part===p?'sel':''}" onclick="pickPart('${p}')">${p}</button>`).join('')}</div>
+    ${d.part==='Other'?`<label>Part name</label><input id="customPart" placeholder="e.g. Corner Shelf" value="${esc(d.customPart||'')}">`:''}`}
+  else if(s===4){body=`<h2 class="q">Which material?</h2><p class="qsub">${esc(workName(d))}${partName(d)?' · '+esc(partName(d)):''} — tap one. Colour is optional.</p><div class="tiles">${MATERIALS.map(([m])=>`<button class="tile ${d.material===m?'sel':''}" onclick="pickMat('${m}')">${m}</button>`).join('')}</div>
     ${d.material==='Other'?`<label>Material name</label><input id="customMat" placeholder="e.g. Laminate" value="${esc(d.customMat||'')}">`:''}
     <label>Colour (optional)</label><div class="chips">${COLOURS.map(c=>`<button class="chip ${d.colour===c?'sel':''}" onclick="pickColour('${c}')">${c}</button>`).join('')}</div>
     <input id="colourText" style="margin-top:11px" placeholder="Or type colour" value="${esc(COLOURS.includes(d.colour)?'':d.colour||'')}" oninput="W.d.colour=this.value">`}
-  else if(s===4){body=`<h2 class="q">Size &amp; rate</h2><p class="qsub">${esc(d.room==='Other'?(d.customRoom||'Room'):d.room)} · ${esc(d.work==='Other'?(d.customWork||'Work'):d.work)} · ${esc(d.material==='Other'?(d.customMat||'Material'):d.material)}</p>
+  else if(s===5){body=`<h2 class="q">Size &amp; rate</h2><p class="qsub">${esc(roomName(d))} · ${esc(workName(d))}${partName(d)?' · '+esc(partName(d)):''} · ${esc(matName(d))}</p>
     <div class="sizegrid">
       <div><label>Width (feet)</label><input id="fW" type="number" inputmode="decimal" min="0" placeholder="10" value="${esc(d.w)}" oninput="liveAmt()"></div>
       <div><label>Width (inches)</label><input id="fWi" type="number" inputmode="numeric" min="0" max="11" placeholder="0" value="${esc(d.wi)}" oninput="liveAmt()"></div>
@@ -234,29 +309,33 @@ function drawWiz(){
       <div><label>Your rate ₹ / sq.ft</label><input id="fRate" type="number" inputmode="decimal" min="0" placeholder="180" value="${esc(d.rate)}" oninput="liveAmt()"></div>
     </div>
     <p class="qsub" style="margin:12px 0 0">🔒 Rate is only for you. Client sees amount only.</p>
-    <div class="live"><span>AMOUNT</span><b id="liveAmt">₹0</b></div>`}
-  else{body=`<div class="done"><div class="tick">✓</div><h2>Saved</h2><p>${esc(W.savedRoom)} · ${esc(W.savedWork)}</p><div class="bigamt">${money(W.savedAmt)}</div>
-    <button class="next" onclick="startAdd()">+ Add Another Work</button>
+    <div class="live"><span>PART AMOUNT</span><b id="liveAmt">₹0</b></div>`}
+  else{body=`<div class="done"><div class="tick">✓</div><h2>Saved</h2><p>${esc(W.savedRoom)} · ${esc(W.savedWork)}${W.savedPart?' · '+esc(W.savedPart):''}</p><div class="bigamt">${money(W.savedAmt)}</div>
+    <p>${esc(W.savedWork)} total: <b>${money(W.savedWorkAmt)}</b> (${W.savedParts} part${W.savedParts>1?'s':''})</p>
+    <button class="next" style="margin-top:18px" onclick="startAddPart('${W.savedWorkId}')">+ Add Another Part to ${esc(W.savedWork)}</button>
+    <button class="ghost" onclick="startAdd()">+ Add Another Work</button>
     <button class="ghost" onclick="closeWiz();go('sheet')">View Client Sheet</button>
     <button class="ghost" onclick="closeWiz()">Done</button></div>`}
-  const foot=s===5?'':`<div class="wizfoot"><p class="err" id="wizErr"></p>
-    ${s<4?`<button class="next" onclick="wizNext()">Continue →</button>`
-         :`<button class="next" onclick="saveWork()">${W.editId?'Save Changes':'Save Work'} ✓</button>
-           ${W.editId?`<button class="delwork" onclick="askDelete()">Delete this work</button>`:''}`}</div>`;
-  $('#wizin').innerHTML=`<div class="wiztop"><button class="back" onclick="wizBack()">← Back</button><span class="step">${s===5?'DONE':'STEP '+s+' / 4'}</span><span style="width:82px"></span></div>
-    <div class="bar"><i style="width:${s===5?100:s*25}%"></i></div>${body}${foot}`;
+  const foot=s===6?'':`<div class="wizfoot"><p class="err" id="wizErr"></p>
+    ${s<5?`<button class="next" onclick="wizNext()">Continue →</button>`
+         :`<button class="next" onclick="saveWork()">${W.partId?'Save Changes':'Save Part'} ✓</button>
+           ${W.partId?`<button class="delwork" onclick="askDelete()">Delete this part</button>`:''}`}</div>`;
+  $('#wizin').innerHTML=`<div class="wiztop"><button class="back" onclick="wizBack()">← Back</button><span class="step">${s===6?'DONE':'STEP '+s+' / 5'}</span><span style="width:82px"></span></div>
+    <div class="bar"><i style="width:${s===6?100:s*20}%"></i></div>${body}${foot}`;
   $('#wiz').scrollTop=0;
-  if(s===4)liveAmt();
+  if(s===5)liveAmt();
 }
-function pickRoom(r){W.d.room=r;if(!WORKS[r].includes(W.d.work))W.d.work='';drawWiz();if(r!=='Other')setTimeout(()=>{if(W&&W.step===1){W.step=2;drawWiz()}},160)}
+function pickRoom(r){W.d.room=r;if(!(WORKS[r]||[]).includes(W.d.work))W.d.work='';drawWiz();if(r!=='Other')setTimeout(()=>{if(W&&W.step===1){W.step=2;drawWiz()}},160)}
 function pickWork(w){W.d.work=w;drawWiz();if(w!=='Other')setTimeout(()=>{if(W&&W.step===2){W.step=3;drawWiz()}},160)}
-function pickMat(m){W.d.material=m;const def=(MATERIALS.find(x=>x[0]===m)||[])[1];if(def&&!W.editId)W.d.rate=def;drawWiz()}
+function pickPart(p){W.d.part=W.d.part===p?'':p;drawWiz();if(p!=='Other'&&W.d.part)setTimeout(()=>{if(W&&W.step===3){W.step=4;drawWiz()}},160)}
+function pickMat(m){W.d.material=m;const def=(MATERIALS.find(x=>x[0]===m)||[])[1];if(def&&!W.partId)W.d.rate=def;drawWiz()}
 function pickColour(c){W.d.colour=W.d.colour===c?'':c;drawWiz()}
 function wizErr(m){const e=$('#wizErr');if(e)e.textContent=m}
 function wizNext(){const d=W.d;
   if(W.step===1){if(!d.room)return wizErr('Tap a room first.');if(d.room==='Other'){d.customRoom=($('#customRoom')||{}).value?.trim()||'';if(!d.customRoom)return wizErr('Type the room name.')}}
   if(W.step===2){if(!d.work)return wizErr('Tap the work first.');if(d.work==='Other'){d.customWork=($('#customWork')||{}).value?.trim()||'';if(!d.customWork)return wizErr('Type the work name.')}}
-  if(W.step===3){if(!d.material)return wizErr('Tap a material first.');if(d.material==='Other'){d.customMat=($('#customMat')||{}).value?.trim()||'';if(!d.customMat)return wizErr('Type the material name.')}}
+  if(W.step===3&&d.part==='Other'){d.customPart=($('#customPart')||{}).value?.trim()||'';if(!d.customPart)return wizErr('Type the part name.')}
+  if(W.step===4){if(!d.material)return wizErr('Tap a material first.');if(d.material==='Other'){d.customMat=($('#customMat')||{}).value?.trim()||'';if(!d.customMat)return wizErr('Type the material name.')}}
   W.step++;drawWiz();
 }
 function readSize(){const g=id=>parseFloat(($(id)||{}).value)||0;
@@ -265,15 +344,21 @@ function liveAmt(){const el=$('#liveAmt');if(el)el.textContent=money(amt(readSiz
 function saveWork(){const d=W.d,z=readSize();
   if((z.w+z.wi/12)<=0||(z.h+z.hi/12)<=0)return wizErr('Enter width and height.');
   if(z.rate<=0)return wizErr('Enter your rate per sq.ft.');
-  const item={id:W.editId||('i'+Date.now()),room:d.room==='Other'?d.customRoom:d.room,work:d.work==='Other'?d.customWork:d.work,
-    material:d.material==='Other'?d.customMat:d.material,colour:(d.colour||'').trim(),...z};
-  if(W.editId){const ix=S.items.findIndex(i=>i.id===W.editId);if(ix>=0)S.items[ix]=item}
-  else S.items.push(item);
+  const part={id:W.partId||uid('p'),part:partName(d),material:matName(d),colour:(d.colour||'').trim(),...z};
+  let w=W.workId?S.items.find(x=>x.id===W.workId):null;
+  if(!w){const room=roomName(d),work=workName(d);
+    w=S.items.find(x=>x.room===room&&x.work===work);
+    if(!w){w={id:uid('w'),room,work,parts:[]};S.items.push(w)}}
+  if(W.partId){const ix=w.parts.findIndex(p=>p.id===W.partId);if(ix>=0)w.parts[ix]=part;else w.parts.push(part)}
+  else w.parts.push(part);
   S.sample=false;save();
-  W.savedRoom=item.room;W.savedWork=item.work;W.savedAmt=amt(item);W.step=5;drawWiz();
+  W.savedRoom=w.room;W.savedWork=w.work;W.savedWorkId=w.id;W.savedPart=part.part;
+  W.savedAmt=amt(part);W.savedWorkAmt=workAmt(w);W.savedParts=w.parts.length;W.step=6;drawWiz();
 }
-function askDelete(){showModal('Delete this work?','This measurement will be removed.','Delete',()=>{
-  S.items=S.items.filter(i=>i.id!==W.editId);save();closeWiz();toast('Deleted')})}
+function askDelete(){showModal('Delete this part?','This part measurement will be removed.','Delete',()=>{
+  const w=S.items.find(x=>x.id===W.workId);
+  if(w){w.parts=w.parts.filter(p=>p.id!==W.partId);if(!w.parts.length)S.items=S.items.filter(x=>x.id!==w.id)}
+  save();closeWiz();toast('Deleted')})}
 function askClear(){showModal('Clear all works?','All measurements will be removed. This cannot be undone.','Clear All',()=>{
   S={client:S.client||'',sample:false,items:[]};save();render();toast('Cleared')})}
 function showModal(title,msg,btn,fn){$('#mbox').innerHTML=`<h3>${esc(title)}</h3><p>${esc(msg)}</p>
