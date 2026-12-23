@@ -265,7 +265,7 @@ input:focus{border-color:var(--gold)}
 .sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
 .sharegrid button{border-radius:13px;height:48px;padding:0 7px;font-size:14.5px;white-space:nowrap;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--txt)}
 .sharegrid .wa{background:var(--wabg);border-color:var(--waline);color:var(--watxt)}
-.sharegrid .wide{grid-column:1/-1}
+.sharegrid .wide{grid-column:1/-1}.sharegrid .pdfbtn{background:linear-gradient(135deg,#3a2a1c,#241a10);color:#f7ead2;border-color:#6a4a2d}.printfoot{display:none}.printnote{color:var(--mut);font-size:12.5px;line-height:1.55;margin:10px 2px 0;text-align:center}.mbox .shareopt{text-align:left}.mbox .shareopt small{display:block;font-weight:600;opacity:.75;margin-top:2px;font-size:12.5px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(16px);background:var(--toastbg);color:var(--toasttxt);font-weight:700;font-size:14px;padding:10px 17px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
@@ -283,7 +283,19 @@ input:focus{border-color:var(--gold)}
 @media(max-width:360px){.filter{font-size:11.5px;padding:7px 2px}.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:12px 10px;font-size:14.5px}.logo{font-size:20px}.totalbox b{font-size:18px}}
 @media(max-width:599px){.tile:last-child:nth-child(odd){grid-column:1/-1}}
 @media(min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)}.chips{grid-template-columns:repeat(6,1fr)}}
-@media print{body{background:#fff}header,nav,.noprint{display:none!important}.wrap{padding:0;max-width:none}.sheet{box-shadow:none;border-radius:0;margin:0}}
+@page{size:A4;margin:0}
+@media print{
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ html,body{background:#fff!important}
+ header,nav,.noprint,.toast,.modal,.wiz{display:none!important}
+ .wrap{padding:0;max-width:none}
+ .sheet{box-shadow:none;border:0;border-radius:0;margin:0;padding:14mm 13mm 12mm;background:#fffdf8}
+ .sroom,.swork,.spart,.sitemadj,.sline,.stotal{break-inside:avoid;page-break-inside:avoid}
+ .sroom,.swork{break-after:avoid;page-break-after:avoid}
+ .ssummary{break-inside:avoid;page-break-inside:avoid}
+ .sheet{padding-bottom:20mm}
+ .printfoot{display:block;position:fixed;left:13mm;right:13mm;bottom:8mm;text-align:center;color:#8a7a63;font-size:11px;letter-spacing:.18em;border-top:1px solid #e7dcc4;padding-top:6px;background:#fffdf8}
+}
 </style></head>
 <body>
 <div class="wrap">
@@ -744,12 +756,15 @@ function sheetHTML(){
     ${rows}
     <div class="ssummary" id="sheetSummary">${summaryHTML()}</div>
     <p class="snote">Thank you for choosing us. Final amount may change only if measurements or material change.</p>
+    <div class="printfoot">ZYRA INTERIOR · ESTIMATE</div>
   </div>
   <div class="sharegrid noprint">
-    <button class="wa" onclick="shareWA()">WhatsApp Share</button>
+    <button class="wa" onclick="shareWAOptions()">WhatsApp Share</button>
+    <button class="pdfbtn" onclick="downloadPDF()">PDF Report</button>
     <button onclick="copySheet()">Copy Sheet</button>
-    <button class="wide" onclick="window.print()">Print / Save PDF</button>
-  </div>`;
+    <button onclick="printSheet()">Print Sheet</button>
+  </div>
+  <p class="printnote noprint">WhatsApp-la <b>Text</b> illa <b>PDF report</b> — rendu option-um irukku.<br>Print pannum bodhu browser header/footer vandha, print settings-la <b>“Headers and footers” off</b> pannunga. Clean PDF venumna <b>PDF Report</b> use pannunga.</p>`;
 }
 function sheetText(){
   const date=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
@@ -778,9 +793,205 @@ function sheetText(){
   }
   return t+`Total to pay: ${money(payable())} (${fmtSq(clientSqft(S))} in all)\n\nThank you for choosing us.`;
 }
-function shareWA(){if(!S.items.length)return toast('Add a work first');
-  let digits=(S.phone||'').replace(/\D/g,'');if(digits.length===10)digits='91'+digits;
-  window.open('https://wa.me/'+(digits.length>=11?digits:'')+'?text='+encodeURIComponent(sheetText()),'_blank')}
+function waDigits(){let d=(S.phone||'').replace(/\D/g,'');if(d.length===10)d='91'+d;return d.length>=11?d:''}
+function shareWAOptions(){if(!S.items.length)return toast('Add a work first');
+  $('#mbox').innerHTML=`<h3>Share on WhatsApp</h3><p>${esc(clientName(S))}-ku eppadi anuppalam?</p>
+  <button class="primary shareopt" onclick="hideModal();shareWAText()">💬 &nbsp;Text message<small>Sheet content WhatsApp message-a pogum</small></button>
+  <button class="menuitem shareopt" onclick="hideModal();shareWAPDF()">📄 &nbsp;PDF report<small>Intha report apdiye PDF file-a pogum</small></button>
+  <button class="cancel" onclick="hideModal()">Cancel</button>`;
+  $('#modal').classList.add('open')}
+function shareWAText(){if(!S.items.length)return toast('Add a work first');
+  window.open('https://wa.me/'+waDigits()+'?text='+encodeURIComponent(sheetText()),'_blank')}
+function printSheet(){if(!S.items.length)return toast('Add a work first');window.print()}
+function pdfFileName(){const n=(S.name||'Client').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')||'Client';
+  return 'ZYRA-Interior-'+n+'-Estimate.pdf'}
+/* ---- PDF report: sheet apdiye, canvas-la draw panni PDF file ---- */
+function pdfRows(){
+  const rows=[];let ri=0;
+  for(const[room,works]of groups()){ri++;
+    rows.push({t:'room',l:ri+'  '+room,r:money(roomAmt(works)),sub:fmtSq(roomSqft(works))});
+    for(const w of works){
+      rows.push({t:'work',l:w.work,r:money(workAmt(w)),sub:w.parts.length+' part'+(w.parts.length!==1?'s':'')+' · '+fmtSq(workSqft(w))});
+      for(const p of w.parts)
+        rows.push({t:'part',l:partLabel(p),r:money(amt(p)),sub:fmtSq(sqft(p))+' · '+p.material+(p.colour?' · '+p.colour:'')});
+      if(workAdj(w)>0)rows.push({t:'adj',l:'✦ With our compliments on '+w.work,r:'− '+money(workAdj(w)),sub:'A little something on this item, with thanks.'});
+    }
+  }
+  rows.push({t:'gap'});
+  rows.push({t:'sum',l:'Subtotal',r:money(grossTotal())});
+  if(itemAdjTotal()>0)rows.push({t:'sumg',l:'✦ Compliments on items',r:'− '+money(itemAdjTotal()),sub:'Shown softly under each item above.'});
+  if(courtesyAmt()>0)rows.push({t:'sumg',l:'✦ With our compliments',r:'− '+money(courtesyAmt()),sub:'A little something from us, with thanks for trusting us.'});
+  if(roundAdj()<0)rows.push({t:'sumg',l:'✦ Rounded down for you',r:'− '+money(-roundAdj()),sub:'To the nearest '+money(roundStepOf(S))+' — a clean, final figure.'});
+  else if(roundAdj()>0)rows.push({t:'sum',l:'Rounded to a neat figure',r:'+ '+money(roundAdj()),sub:'To the nearest '+money(roundStepOf(S))+' — a clean, final figure.'});
+  if(paidTotal()>0){
+    rows.push({t:'sum',l:'Total amount',r:money(payable()),sub:fmtSq(clientSqft(S))+' in all'});
+    rows.push({t:'paid',l:'✓ Received with thanks',r:'− '+money(paidTotal())});
+    for(const x of sortedPayments(S))rows.push({t:'paydetail',l:fmtDate(x.date)+(x.note?' · '+x.note:''),r:money(x.amount)});
+    rows.push(balanceTotal()>0?{t:'total',l:'Balance remaining',r:money(balanceTotal())}
+      :{t:'total',l:'Fully paid ✓',r:money(0),sub:'Thank you — nothing more to pay.'});
+  }else rows.push({t:'total',l:'Total to pay',r:money(payable()),sub:fmtSq(clientSqft(S))+' in all'});
+  return rows;
+}
+function wrapText(ctx,text,maxW){
+  const words=String(text).split(/\s+/),lines=[];let line='';
+  for(const w of words){const t=line?line+' '+w:w;
+    if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}
+  if(line)lines.push(line);return lines.length?lines:[''];
+}
+async function buildPdfBlob(){
+  const rows=pdfRows(),date=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  const W=1190,H=1684,M=92,CW=W-M*2,SCALE=2;
+  const pages=[];let cv,ctx,y,pageNo=0;
+  const F=(w,px,serif)=>w+' '+px+'px '+(serif?'Georgia,"Times New Roman",serif':'-apple-system,"Segoe UI",Roboto,Arial,sans-serif');
+  function newPage(first){
+    cv=document.createElement('canvas');cv.width=W;cv.height=H;ctx=cv.getContext('2d');
+    ctx.fillStyle='#fffdf8';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#c9a24b';ctx.fillRect(0,0,W,10);
+    pageNo++;y=86;
+    if(first){
+      ctx.textAlign='center';ctx.fillStyle='#2b2018';ctx.font=F(700,44,true);
+      try{ctx.letterSpacing='14px'}catch(e){}
+      ctx.fillText('ZYRA',W/2,y);y+=34;
+      ctx.fillStyle='#a07c2c';ctx.font=F(800,21);
+      try{ctx.letterSpacing='16px'}catch(e){}
+      ctx.fillText('INTERIOR',W/2,y);y+=36;
+      try{ctx.letterSpacing='0px'}catch(e){}
+      ctx.fillStyle='#8a7a63';ctx.font=F(400,25);ctx.fillText('Your home, measured with care.',W/2,y);y+=42;
+      ctx.strokeStyle='#2b2018';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(W-M,y);ctx.stroke();y+=44;
+      ctx.textAlign='left';ctx.fillStyle='#2b2018';ctx.font=F(800,31);
+      ctx.fillText(S.name||'Estimate',M,y);
+      ctx.textAlign='right';ctx.font=F(600,26);ctx.fillStyle='#555555';ctx.fillText('Estimate',W-M,y);y+=32;
+      ctx.textAlign='left';ctx.font=F(400,24);ctx.fillStyle='#8a7a63';
+      if(S.locality)ctx.fillText(S.locality,M,y);
+      ctx.textAlign='right';ctx.fillText(date,W-M,y);y+=26;
+      ctx.strokeStyle='#e7dcc4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(W-M,y);ctx.stroke();y+=30;
+    }else{
+      ctx.textAlign='left';ctx.fillStyle='#8a7a63';ctx.font=F(700,22);
+      ctx.fillText('ZYRA INTERIOR · '+(S.name||'Estimate'),M,y);
+      ctx.textAlign='right';ctx.fillText('Page '+pageNo,W-M,y);y+=26;
+      ctx.strokeStyle='#e7dcc4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(M,y);ctx.lineTo(W-M,y);ctx.stroke();y+=36;
+    }
+    ctx.textAlign='center';ctx.fillStyle='#8a7a63';ctx.font=F(600,20);
+    ctx.strokeStyle='#e7dcc4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(M,H-64);ctx.lineTo(W-M,H-64);ctx.stroke();
+    ctx.fillText('ZYRA INTERIOR · ESTIMATE · Page '+pageNo,W/2,H-32);
+    pages.push(cv);
+  }
+  function need(h){if(y+h>H-110)newPage(false)}
+  function right(txt,x,yy){ctx.textAlign='right';ctx.fillText(txt,x,yy);ctx.textAlign='left'}
+  newPage(true);
+  const sumH=r=>r.t==='total'?104:(r.sub?76:52);
+  for(let ri2=0;ri2<rows.length;ri2++){const r=rows[ri2];
+    if(r.t==='gap'){const rest=rows.slice(ri2+1).reduce((a,x)=>a+sumH(x),0)+100;
+      if(y+rest>H-110&&rest<H-320)newPage(false);else y+=18;continue}
+    if(r.t==='room'){
+      const nxt=rows[ri2+1];need(96+(nxt?120:0));y+=14;
+      ctx.fillStyle='#2e2115';const bh=72;
+      ctx.beginPath();ctx.roundRect(M,y,CW,bh,18);ctx.fill();
+      ctx.fillStyle='#f7ead2';ctx.font=F(800,30);ctx.textAlign='left';
+      ctx.fillText(r.l,M+26,y+46);
+      ctx.font=F(800,31);right(r.r,W-M-26,y+38);
+      ctx.font=F(600,22);ctx.fillStyle='#c9b48a';right(r.sub,W-M-26,y+64);
+      y+=bh+8;continue;
+    }
+    if(r.t==='work'||r.t==='part'||r.t==='adj'){
+      const indent=r.t==='work'?18:r.t==='part'?58:44;
+      const mainPx=r.t==='work'?30:27, subPx=23;
+      ctx.font=F(r.t==='work'?800:600,mainPx);
+      const lines=wrapText(ctx,r.l,CW-indent-230);
+      const h=lines.length*36+(r.sub?30:6)+14;
+      need(h+(r.t==='work'?110:0));
+      ctx.strokeStyle=r.t==='work'?'#c9a24b':'#eadfc8';ctx.lineWidth=r.t==='work'?6:5;
+      ctx.beginPath();ctx.moveTo(M+8,y+6);ctx.lineTo(M+8,y+h-12);ctx.stroke();
+      if(r.t==='part'){ctx.strokeStyle='#d8c69c';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(M+8,y+24);ctx.lineTo(M+36,y+24);ctx.stroke()}
+      if(r.t==='adj'){ctx.fillStyle='#fbf4df';ctx.beginPath();ctx.roundRect(M+22,y-4,CW-22,h,14);ctx.fill()}
+      ctx.fillStyle=r.t==='adj'?'#7a5c14':'#2b2018';ctx.font=F(r.t==='work'?800:600,mainPx);ctx.textAlign='left';
+      lines.forEach((ln,i)=>ctx.fillText(ln,M+indent,y+30+i*36));
+      ctx.font=F(r.t==='work'?800:700,mainPx);ctx.fillStyle=r.t==='adj'?'#2e7d4f':'#2b2018';
+      right(r.r,W-M-6,y+30);
+      if(r.sub){ctx.font=F(500,subPx);ctx.fillStyle='#8a7a63';
+        ctx.fillText(r.sub,M+indent,y+30+lines.length*36)}
+      y+=h;continue;
+    }
+    /* summary rows */
+    const isTotal=r.t==='total';
+    const h=sumH(r);
+    need(h+10);
+    if(isTotal||r.t==='sum'&&rows[rows.indexOf(r)-1]&&rows[rows.indexOf(r)-1].t==='gap'){
+      ctx.fillStyle='#faf3e3';ctx.strokeStyle='#eadfc8';ctx.lineWidth=2;
+      /* summary box drawn per-row background */
+    }
+    ctx.fillStyle='#faf3e3';ctx.fillRect(M,y-6,CW,h);
+    if(isTotal){ctx.strokeStyle='#2b2018';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(M+18,y+8);ctx.lineTo(W-M-18,y+8);ctx.stroke();y+=16}
+    ctx.textAlign='left';
+    ctx.fillStyle=r.t==='paid'||r.t==='sumg'?'#2e7d4f':r.t==='paydetail'?'#8a7a63':'#3d2f21';
+    ctx.font=F(isTotal?800:r.t==='paydetail'?500:600,isTotal?30:r.t==='paydetail'?24:27);
+    ctx.fillText(r.l,M+(r.t==='paydetail'?52:22),y+34);
+    ctx.font=F(isTotal?900:700,isTotal?44:r.t==='paydetail'?24:28);
+    ctx.fillStyle=r.t==='paid'||r.t==='sumg'||r.t==='paydetail'?'#2e7d4f':'#2b2018';
+    right(r.r,W-M-22,y+(isTotal?44:34));
+    if(r.sub){ctx.font=F(500,23);ctx.fillStyle='#8a7a63';ctx.fillText(r.sub,M+22,y+66)}
+    y+=h;
+  }
+  need(90);y+=34;
+  ctx.textAlign='center';ctx.fillStyle='#8a7a63';ctx.font=F(400,24);
+  ctx.fillText('Thank you for choosing us.',W/2,y);y+=32;
+  ctx.font=F(400,22);
+  ctx.fillText('Final amount may change only if measurements or material change.',W/2,y);
+  /* canvas pages -> PDF (JPEG) */
+  const jpegs=[];
+  for(const c of pages){
+    const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.92));
+    jpegs.push(new Uint8Array(await blob.arrayBuffer()));
+  }
+  const enc=new TextEncoder();let out=[],len=0;
+  const push=b=>{if(typeof b==='string')b=enc.encode(b);out.push(b);len+=b.length};
+  push('%PDF-1.4\n');
+  const offsets=[];const n=jpegs.length;
+  const pageIds=[],imgIds=[],contentIds=[];
+  let nextId=3;
+  for(let i=0;i<n;i++){pageIds.push(nextId++);contentIds.push(nextId++);imgIds.push(nextId++)}
+  const obj=(id,body)=>{offsets[id]=len;push(id+' 0 obj\n');push(body);push('\nendobj\n')};
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids ['+pageIds.map(i=>i+' 0 R').join(' ')+'] /Count '+n+' >>');
+  for(let i=0;i<n;i++){
+    obj(pageIds[i],'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im'+i+' '+imgIds[i]+' 0 R >> >> /Contents '+contentIds[i]+' 0 R >>');
+    const stream='q 595 0 0 842 0 0 cm /Im'+i+' Do Q';
+    obj(contentIds[i],'<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+    offsets[imgIds[i]]=len;
+    push(imgIds[i]+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpegs[i].length+' >>\nstream\n');
+    push(jpegs[i]);push('\nendstream\nendobj\n');
+  }
+  const xref=len,total=nextId;
+  let x='xref\n0 '+total+'\n0000000000 65535 f \n';
+  for(let i=1;i<total;i++)x+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  push(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF');
+  return new Blob(out,{type:'application/pdf'});
+}
+async function makePdfFile(){
+  const blob=await buildPdfBlob();
+  return new File([blob],pdfFileName(),{type:'application/pdf'});
+}
+function saveBlob(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+}
+async function downloadPDF(){if(!S.items.length)return toast('Add a work first');
+  toast('PDF ready pannuren…');
+  try{const f=await makePdfFile();saveBlob(f,f.name);toast('PDF downloaded ✓')}
+  catch(e){toast('PDF create panna mudiyala — Print Sheet try pannunga')}}
+async function shareWAPDF(){if(!S.items.length)return toast('Add a work first');
+  toast('PDF ready pannuren…');
+  let file;try{file=await makePdfFile()}catch(e){return toast('PDF create panna mudiyala — Print Sheet try pannunga')}
+  const text='ZYRA INTERIOR — '+(S.name||'Estimate')+' · Total '+money(payable())+(balanceTotal()>0&&paidTotal()>0?' · Balance remaining '+money(balanceTotal()):'');
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'ZYRA Interior Estimate',text});toast('PDF share aachu ✓');return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  saveBlob(file,file.name);
+  toast('PDF downloaded — WhatsApp-la attach panni anuppunga ✓');
+  setTimeout(()=>window.open('https://wa.me/'+waDigits()+'?text='+encodeURIComponent(text+'\n(PDF report attach pannirukken)'),'_blank'),600);
+}
 async function copySheet(){if(!S.items.length)return toast('Add a work first');
   try{await navigator.clipboard.writeText(sheetText());toast('Sheet copied ✓')}
   catch(e){const ta=document.createElement('textarea');ta.value=sheetText();document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Sheet copied ✓')}}
