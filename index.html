@@ -117,11 +117,6 @@ h1{font-size:24px;margin:8px 0 4px}
 .partrow .tap{color:var(--mut);font-size:11px;text-align:right;margin-top:3px}
 .addpart{width:100%;margin-top:12px;background:none;border:1.5px dashed var(--sampleline);color:var(--sampletxt);border-radius:13px;padding:13px;font-size:14.5px;font-weight:800;cursor:pointer}
 .addpart:active{background:var(--goldsoft)}
-.swork{display:flex;justify-content:space-between;gap:14px;padding:11px 0 3px;font-size:15px;font-weight:800}
-.swork b{white-space:nowrap}
-.spart{display:flex;justify-content:space-between;gap:14px;padding:7px 0 7px 16px;border-bottom:1px solid #eee;font-size:14px;color:#333}
-.spart small{display:block;color:#777;margin-top:2px}
-.spart b{white-space:nowrap}
 /* bottom nav */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--navbg);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:20}
 .navin{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;gap:10px}
@@ -167,16 +162,43 @@ input:focus{border-color:var(--gold)}
 .done .bigamt{font-size:34px;color:var(--gold);font-weight:800;margin:10px 0 24px}
 .ghost{width:100%;background:var(--card);border:1.5px solid var(--line);color:var(--txt);border-radius:16px;padding:16px;font-size:16px;font-weight:700;cursor:pointer;margin-top:11px}
 /* client sheet */
-.sheet{background:#fffdf8;color:#2b2018;border-radius:18px;padding:24px 20px;margin-top:14px;box-shadow:var(--shadow)}
-.sheet .slogo{font-family:Georgia,serif;letter-spacing:.32em;font-size:21px;font-weight:700;text-align:center}
-.sheet .ssub{text-align:center;font-size:9px;letter-spacing:.5em;color:#a07c2c;font-weight:800;margin:4px 0 16px}
-.sheet .meta{display:flex;justify-content:space-between;font-size:13px;color:#555;border-bottom:1.5px solid #191919;padding-bottom:10px;margin-bottom:6px}
-.sroom{display:flex;justify-content:space-between;font-weight:800;margin:16px 0 4px;font-size:14px;letter-spacing:.02em}
-.srow{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid #eee;font-size:14px}
-.srow small{display:block;color:#777;margin-top:2px}
-.srow b{white-space:nowrap}
-.stotal{display:flex;justify-content:space-between;font-size:19px;font-weight:900;border-top:2px solid #191919;margin-top:16px;padding-top:13px}
-.snote{color:#777;font-size:11.5px;text-align:center;margin:16px 0 0;line-height:1.55}
+.sheet{background:#fffdf8;color:#2b2018;border-radius:20px;padding:26px 20px 22px;margin-top:14px;box-shadow:var(--shadow);border:1px solid #eadfc8}
+.sheet .slogo{font-family:Georgia,serif;letter-spacing:.32em;font-size:22px;font-weight:700;text-align:center}
+.sheet .ssub{text-align:center;font-size:9px;letter-spacing:.5em;color:#a07c2c;font-weight:800;margin:4px 0 6px}
+.sheet .stag{text-align:center;font-size:12px;color:#8a7a63;margin:0 0 16px}
+.sheet .meta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#555;border-top:1.5px solid #2b2018;border-bottom:1px solid #e7dcc4;padding:11px 0;margin-bottom:4px}
+.sheet .meta b{color:#2b2018;font-size:14.5px}
+.sheet .meta small{display:block;color:#8a7a63;margin-top:2px}
+.sheet .meta .mdate{text-align:right;white-space:nowrap}
+.sroom{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(135deg,#3a2a1c,#241a10);color:#f7ead2;border-radius:12px;padding:11px 14px;margin:18px 0 2px}
+.sroom .rname{font-weight:800;font-size:14.5px;letter-spacing:.01em}
+.sroom .rname i{font-style:normal;color:#d9b96a;margin-right:7px}
+.sroom .ramt{text-align:right}
+.sroom .ramt b{display:block;font-size:15px;color:#fff;white-space:nowrap}
+.sroom .ramt small{color:#c9b48a;font-size:11px;white-space:nowrap}
+.swork{display:flex;justify-content:space-between;gap:14px;padding:13px 2px 5px 6px;border-left:3.5px solid #c9a24b;margin-left:6px;font-size:15.5px;font-weight:800}
+.swork .wmeta{display:block;font-size:11.5px;font-weight:600;color:#8a7a63;margin-top:2px}
+.swork>b{white-space:nowrap;padding-top:1px}
+.spart{display:flex;justify-content:space-between;gap:14px;padding:8px 2px 8px 30px;margin-left:6px;border-left:3.5px solid #eadfc8;position:relative;font-size:14px;color:#3d2f21}
+.spart:before{content:"";position:absolute;left:0;top:50%;width:16px;border-top:1.5px solid #d8c69c}
+.spart small{display:block;color:#8a7a63;margin-top:2px;font-size:12px}
+.spart small .sq{color:#a07c2c;font-weight:800}
+.spart>b{white-space:nowrap;font-weight:700}
+.ssummary{margin-top:20px;background:#faf3e3;border:1px solid #eadfc8;border-radius:14px;padding:14px 16px}
+.sline{display:flex;justify-content:space-between;gap:14px;font-size:14px;padding:4px 0;color:#5b4a35}
+.sline b{white-space:nowrap;color:#2b2018}
+.sline.courtesy{color:#7a5c14}
+.sline.courtesy b{color:#2e7d4f}
+.sline.courtesy small{display:block;color:#9a865f;font-size:11.5px;margin-top:2px;font-weight:400}
+.stotal{display:flex;justify-content:space-between;align-items:baseline;gap:14px;font-size:15px;font-weight:800;border-top:1.5px solid #2b2018;margin-top:10px;padding-top:12px}
+.stotal span:last-child{font-size:23px;font-weight:900;white-space:nowrap}
+.stotal small{display:block;font-size:11px;color:#8a7a63;font-weight:600;margin-top:2px}
+.snote{color:#8a7a63;font-size:11.5px;text-align:center;margin:16px 0 0;line-height:1.55}
+.discrow{display:flex;gap:10px;align-items:flex-end}
+.discrow>div{flex:1}
+.discchips{display:flex;gap:8px;padding-bottom:2px}
+.discchips button{border:1.5px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:11px 14px;font-weight:800;font-size:13.5px;cursor:pointer}
+.discchips button.on{border-color:var(--gold);color:var(--gold)}
 .sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
 .sharegrid button{border-radius:15px;padding:16px 10px;font-size:15px;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--txt)}
 .sharegrid .wa{background:var(--wabg);border-color:var(--waline);color:var(--watxt)}
@@ -259,9 +281,9 @@ function normalizeItems(items){
   return out.filter(w=>w.parts.length);
 }
 function normalizeClient(c){
-  const st=['pending','approved','declined'].includes(c.status)?c.status:'pending';return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),locality:String(c.locality||(c.sample?'Pollachi':'')),sample:!!c.sample,status:st,items:normalizeItems(c.items)};
+  const st=['pending','approved','declined'].includes(c.status)?c.status:'pending';return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),locality:String(c.locality||(c.sample?'Pollachi':'')),sample:!!c.sample,status:st,discount:Math.max(0,+c.discount||0),items:normalizeItems(c.items)};
 }
-function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',locality:'Pollachi',sample:true,status:'pending',items:sampleItems()};return{clients:[c],activeId:c.id}}
+function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',locality:'Pollachi',sample:true,status:'pending',discount:0,items:sampleItems()};return{clients:[c],activeId:c.id}}
 function normalizeDB(raw){
   if(raw&&Array.isArray(raw.clients)&&raw.clients.length){
     const clients=raw.clients.filter(c=>c&&typeof c==='object').map(normalizeClient);
@@ -288,7 +310,14 @@ const amt=p=>sqft(p)*(+p.rate||0);
 const workAmt=w=>w.parts.reduce((a,p)=>a+amt(p),0);
 const roomAmt=ws=>ws.reduce((a,w)=>a+workAmt(w),0);
 const total=()=>S.items.reduce((a,w)=>a+workAmt(w),0);
-const clientTotal=c=>c.items.reduce((a,w)=>a+workAmt(w),0);
+const clientSubtotal=c=>c.items.reduce((a,w)=>a+workAmt(w),0);
+const clientDiscount=c=>Math.min(Math.max(0,+c.discount||0),clientSubtotal(c));
+const clientTotal=c=>clientSubtotal(c)-clientDiscount(c);
+const workSqft=w=>w.parts.reduce((a,p)=>a+sqft(p),0);
+const roomSqft=ws=>ws.reduce((a,w)=>a+workSqft(w),0);
+const fmtSq=n=>n.toFixed(1)+' sq.ft';
+const payable=()=>clientTotal(S);
+const courtesyAmt=()=>clientDiscount(S);
 const clientName=c=>(c.name||'').trim()||'New Client';
 const initial=c=>clientName(c).trim().charAt(0).toUpperCase()||'C';
 const partLabel=p=>p.part||p.material||'Part';
@@ -309,7 +338,7 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 function groups(){const m=new Map();S.items.forEach(w=>{if(!m.has(w.room))m.set(w.room,[]);m.get(w.room).push(w)});return[...m.entries()]}
 function go(v){view=v;render();window.scrollTo(0,0)}
 function render(){
-  $('#headTotal').textContent=money(total());
+  $('#headTotal').textContent=money(payable());
   $('#navWorks').className='navbtn'+((view==='clients'||view==='works'||view==='clientForm')?' on':'');
   $('#navSheet').className='navbtn'+(view==='sheet'?' on':'');
   $('#main').innerHTML=view==='works'?worksHTML():view==='sheet'?sheetHTML():view==='clients'?clientsHTML():clientFormHTML();
@@ -376,7 +405,7 @@ function saveClientForm(){
   if(!name){$('#cfErr').textContent='Type the client name.';return}
   if(phone&&phone.replace(/\D/g,'').length<10){$('#cfErr').textContent='Check the phone number.';return}
   if(editingClientId){const c=DB.clients.find(x=>x.id===editingClientId);if(c){c.name=name;c.locality=locality;c.phone=phone;c.sample=false}}
-  else{const c={id:uid('c'),name,locality,phone,sample:false,status:'pending',items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
+  else{const c={id:uid('c'),name,locality,phone,sample:false,status:'pending',discount:0,items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
   save();toast(editingClientId?'Client saved ✓':'Client added ✓');editingClientId=null;go('works');
 }
 function switchClient(id){const c=DB.clients.find(x=>x.id===id);if(!c)return;
@@ -404,29 +433,55 @@ function worksHTML(){
   h+=`<button class="clearbtn" onclick="askClear()">Clear all works</button>`;
   return h;
 }
+function summaryHTML(){
+  const sub=total(),cut=courtesyAmt();
+  return `<div class="sline"><span>Subtotal</span><b>${money(sub)}</b></div>
+  ${cut>0?`<div class="sline courtesy"><span>✦ With our compliments<small>A little something from us, with thanks for trusting us.</small></span><b>− ${money(cut)}</b></div>`:''}
+  <div class="stotal"><span>Total to pay<small>${fmtSq(clientSqft(S))} in all</small></span><span>${money(payable())}</span></div>`;
+}
+function setDiscount(v){
+  let n=parseFloat(v);if(isNaN(n)||n<0)n=0;
+  S.discount=Math.min(n,total());save();
+  const box=document.getElementById('sheetSummary');if(box)box.innerHTML=summaryHTML();
+  const inp=document.getElementById('discInput');if(inp&&document.activeElement!==inp)inp.value=S.discount||'';
+  $('#headTotal').textContent=money(payable());
+  document.querySelectorAll('.discchips button').forEach(b=>b.classList.remove('on'));
+}
+function setDiscountPct(pct){
+  const v=Math.round(total()*pct/100/10)*10;
+  const inp=document.getElementById('discInput');if(inp)inp.value=v||'';
+  setDiscount(v);
+  document.querySelectorAll('.discchips button').forEach(b=>b.classList.toggle('on',+b.dataset.pct===pct));
+}
 function sheetHTML(){
   const date=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
-  let rows='';
+  let rows='',ri=0;
   if(!S.items.length)rows=`<div class="empty" style="color:#888;border-color:#ddd">No works yet. Add a measurement first.</div>`;
   for(const[room,works]of groups()){
-    rows+=`<div class="sroom"><span>${esc(room)}</span><span>${money(roomAmt(works))}</span></div>`;
+    ri++;
+    rows+=`<div class="sroom"><span class="rname"><i>${ri}</i>${esc(room)}</span><span class="ramt"><b>${money(roomAmt(works))}</b><small>${fmtSq(roomSqft(works))}</small></span></div>`;
     for(const w of works){
-      rows+=`<div class="swork"><span>${esc(w.work)}</span><b>${money(workAmt(w))}</b></div>`;
+      rows+=`<div class="swork"><span>${esc(w.work)}<span class="wmeta">${w.parts.length} part${w.parts.length!==1?'s':''} · ${fmtSq(workSqft(w))}</span></span><b>${money(workAmt(w))}</b></div>`;
       for(const p of w.parts)
-        rows+=`<div class="spart"><div>${esc(partLabel(p))}<small>${esc(p.material)}${p.colour?' · '+esc(p.colour):''}</small></div><b>${money(amt(p))}</b></div>`;
+        rows+=`<div class="spart"><div>${esc(partLabel(p))}<small><span class="sq">${fmtSq(sqft(p))}</span> · ${esc(p.material)}${p.colour?' · '+esc(p.colour):''}</small></div><b>${money(amt(p))}</b></div>`;
     }
   }
   return `<h1 class="noprint">Client Sheet</h1>${clientBarHTML()}<p class="sub noprint">This is what ${esc(clientName(S))} sees. Your rate is never shown.</p>
   <div class="noprint"><label for="clientName">Client name</label>
   <input id="clientName" placeholder="e.g. Kumar Residence" value="${esc(S.name||'')}" oninput="S.name=this.value;save();document.getElementById('sheetClient').textContent=this.value||'Estimate'">
   <label for="clientPhone">Phone number (optional)</label>
-  <input id="clientPhone" type="tel" inputmode="tel" placeholder="e.g. 98765 43210" value="${esc(S.phone||'')}" oninput="S.phone=this.value;save()"></div>
+  <input id="clientPhone" type="tel" inputmode="tel" placeholder="e.g. 98765 43210" value="${esc(S.phone||'')}" oninput="S.phone=this.value;save()">
+  <label for="discInput">Discount ₹ (optional, only you see this)</label>
+  <div class="discrow"><div><input id="discInput" type="number" inputmode="decimal" min="0" placeholder="0" value="${S.discount?esc(S.discount):''}" oninput="setDiscount(this.value)"></div>
+  <div class="discchips"><button data-pct="5" onclick="setDiscountPct(5)">5%</button><button data-pct="10" onclick="setDiscountPct(10)">10%</button></div></div>
+  <p class="qsub" style="margin:8px 0 0">On the sheet it appears softly as “With our compliments”.</p></div>
   <div class="sheet" id="sheetBox">
     <div class="slogo">ZYRA</div><div class="ssub">INTERIOR</div>
-    <div class="meta"><span id="sheetClient">${esc(S.name||'Estimate')}</span><span>${date}</span></div>
+    <p class="stag">Your home, measured with care.</p>
+    <div class="meta"><span><b id="sheetClient">${esc(S.name||'Estimate')}</b>${S.locality?`<small>${esc(S.locality)}</small>`:''}</span><span class="mdate">Estimate<small>${date}</small></span></div>
     ${rows}
-    <div class="stotal"><span>Total</span><span>${money(total())}</span></div>
-    <p class="snote">Thank you. Final amount may change if measurements or material change.</p>
+    <div class="ssummary" id="sheetSummary">${summaryHTML()}</div>
+    <p class="snote">Thank you for choosing us. Final amount may change only if measurements or material change.</p>
   </div>
   <div class="sharegrid noprint">
     <button class="wa" onclick="shareWA()">Share on WhatsApp</button>
@@ -435,15 +490,20 @@ function sheetHTML(){
   </div>`;
 }
 function sheetText(){
-  let t=`ZYRA INTERIOR\n${S.name?S.name+'\n':''}Estimate\n`;
+  const date=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  let t=`ZYRA INTERIOR\nYour home, measured with care.\n\n${S.name?S.name+'\n':''}${S.locality?S.locality+'\n':''}Estimate · ${date}\n`;
+  let ri=0;
   for(const[room,works]of groups()){
-    t+=`\n${room} — ${money(roomAmt(works))}\n`;
+    ri++;
+    t+=`\n${ri}. ${room.toUpperCase()} · ${fmtSq(roomSqft(works))} — ${money(roomAmt(works))}\n`;
     for(const w of works){
-      t+=`${w.work} — ${money(workAmt(w))}\n`;
-      for(const p of w.parts)t+=`  • ${partLabel(p)} (${p.material}${p.colour?', '+p.colour:''}) — ${money(amt(p))}\n`;
+      t+=`  ▸ ${w.work} (${w.parts.length} part${w.parts.length!==1?'s':''} · ${fmtSq(workSqft(w))}) — ${money(workAmt(w))}\n`;
+      for(const p of w.parts)t+=`      • ${partLabel(p)} · ${fmtSq(sqft(p))}\n        ${p.material}${p.colour?' · '+p.colour:''} — ${money(amt(p))}\n`;
     }
   }
-  return t+`\nTotal: ${money(total())}\n\nThank you.`;
+  t+=`\nSubtotal: ${money(total())}\n`;
+  if(courtesyAmt()>0)t+=`✦ With our compliments: − ${money(courtesyAmt())}\n  A little something from us, with thanks for trusting us.\n`;
+  return t+`Total to pay: ${money(payable())} (${fmtSq(clientSqft(S))} in all)\n\nThank you for choosing us.`;
 }
 function shareWA(){if(!S.items.length)return toast('Add a work first');
   let digits=(S.phone||'').replace(/\D/g,'');if(digits.length===10)digits='91'+digits;
