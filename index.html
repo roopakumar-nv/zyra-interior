@@ -51,6 +51,24 @@ h1{font-size:24px;margin:8px 0 4px}
 .clientcard .cmeta{font-size:13px;color:var(--mut);margin-top:3px;line-height:1.45}
 .clientcard .ctotal{font-size:17px;font-weight:800;color:var(--gold);white-space:nowrap;text-align:right}
 .badge{display:inline-block;background:var(--gold);color:#171207;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;margin-top:5px}
+.statusbadge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:4px 9px;margin-top:6px;border:1px solid}
+.statusbadge i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.statusbadge.pending{color:var(--gold);border-color:var(--sampleline);background:var(--goldsoft)}
+.statusbadge.approved{color:var(--ok);border-color:var(--ok);background:var(--tickbg)}
+.statusbadge.declined{color:var(--red);border-color:var(--red);background:var(--dangerbg)}
+.clientcard.pending{border-left:5px solid var(--gold)}
+.clientcard.approved{border-left:5px solid var(--ok)}
+.clientcard.declined{border-left:5px solid var(--red);opacity:.82}
+.filters{display:flex;gap:7px;padding:14px 2px 4px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;background:var(--card);border:1.5px solid var(--line);color:var(--mut);border-radius:999px;padding:10px 4px;font-size:12.5px;white-space:nowrap;font-weight:800;cursor:pointer}
+.filter.on{border-color:var(--gold);background:var(--goldsoft);color:var(--goldtxt)}
+.filter b{color:inherit}
+.statusrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:-2px 0 14px}
+.statusbtn{background:var(--card);border:1.5px solid var(--line);color:var(--mut);border-radius:12px;padding:11px 4px;font-size:13px;font-weight:800;cursor:pointer}
+.statusbtn.pending.on{border-color:var(--gold);background:var(--goldsoft);color:var(--gold)}
+.statusbtn.approved.on{border-color:var(--ok);background:var(--tickbg);color:var(--ok)}
+.statusbtn.declined.on{border-color:var(--red);background:var(--dangerbg);color:var(--red)}
 .cardbtns{display:flex;gap:16px;margin:-2px 4px 14px}
 .cardbtns button{background:none;border:0;color:var(--mut);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;padding:6px 2px}
 .cardbtns .del{color:var(--red)}
@@ -143,7 +161,7 @@ input:focus{border-color:var(--gold)}
 .mbox button{width:100%;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px;border:0}
 .mbox .danger{background:var(--dangerbg);color:var(--dangertxt)}
 .mbox .cancel{background:var(--card2);color:var(--txt)}
-@media(max-width:360px){.tiles{grid-template-columns:1fr 1fr;gap:9px}.tile{padding:16px 11px;font-size:15px}.logo{font-size:22px}.totalbox b{font-size:20px}}
+@media(max-width:360px){.filter{font-size:11px;padding:9px 2px}.tiles{grid-template-columns:1fr 1fr;gap:9px}.tile{padding:16px 11px;font-size:15px}.logo{font-size:22px}.totalbox b{font-size:20px}}
 @media print{body{background:#fff}header,nav,.noprint{display:none!important}.wrap{padding:0;max-width:none}.sheet{box-shadow:none;border-radius:0;margin:0}}
 </style></head>
 <body>
@@ -157,7 +175,7 @@ input:focus{border-color:var(--gold)}
 </div>
 
 <nav class="noprint"><div class="navin">
-  <button class="navbtn" id="navWorks" onclick="go('works')">Works</button>
+  <button class="navbtn" id="navWorks" onclick="go('clients')">Home</button>
   <button class="plus" onclick="startAdd()" aria-label="Add measurement">+</button>
   <button class="navbtn" id="navSheet" onclick="go('sheet')">Client Sheet</button>
 </div></nav>
@@ -211,9 +229,9 @@ function normalizeItems(items){
   return out.filter(w=>w.parts.length);
 }
 function normalizeClient(c){
-  return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),sample:!!c.sample,items:normalizeItems(c.items)};
+  const st=['pending','approved','declined'].includes(c.status)?c.status:'pending';return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),sample:!!c.sample,status:st,items:normalizeItems(c.items)};
 }
-function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',sample:true,items:sampleItems()};return{clients:[c],activeId:c.id}}
+function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',sample:true,status:'pending',items:sampleItems()};return{clients:[c],activeId:c.id}}
 function normalizeDB(raw){
   if(raw&&Array.isArray(raw.clients)&&raw.clients.length){
     const clients=raw.clients.filter(c=>c&&typeof c==='object').map(normalizeClient);
@@ -245,32 +263,44 @@ const clientName=c=>(c.name||'').trim()||'New Client';
 const initial=c=>clientName(c).trim().charAt(0).toUpperCase()||'C';
 const partLabel=p=>p.part||p.material||'Part';
 const sizeTxt=p=>`${p.w}'${p.wi?p.wi+'"':''} × ${p.h}'${p.hi?p.hi+'"':''}${p.qty>1?' · Qty '+p.qty:''}`;
-let view='works';
+let view='clients';
+let statusFilter='all';
+const STATUS={pending:'Pending',approved:'Approved',declined:'Declined'};
+const statusOf=c=>STATUS[c.status]?c.status:'pending';
+const statusBadge=c=>`<span class="statusbadge ${statusOf(c)}"><i></i>${STATUS[statusOf(c)]}</span>`;
+function setStatus(id,st){const c=DB.clients.find(x=>x.id===id);if(!c||!STATUS[st])return;c.status=st;save();render();toast(clientName(c)+' · '+STATUS[st]+' ✓')}
+function setFilter(f){statusFilter=f;render()}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
 function groups(){const m=new Map();S.items.forEach(w=>{if(!m.has(w.room))m.set(w.room,[]);m.get(w.room).push(w)});return[...m.entries()]}
 function go(v){view=v;render();window.scrollTo(0,0)}
 function render(){
   $('#headTotal').textContent=money(total());
-  $('#navWorks').className='navbtn'+(view==='works'?' on':'');
+  $('#navWorks').className='navbtn'+((view==='clients'||view==='works'||view==='clientForm')?' on':'');
   $('#navSheet').className='navbtn'+(view==='sheet'?' on':'');
   $('#main').innerHTML=view==='works'?worksHTML():view==='sheet'?sheetHTML():view==='clients'?clientsHTML():clientFormHTML();
 }
 function clientBarHTML(){
   return `<button class="clientbar noprint" onclick="go('clients')"><span class="avatar">${esc(initial(S))}</span>
-  <span class="cinfo"><span class="clabel">Client</span><div class="cname">${esc(clientName(S))}</div>${S.phone?`<div class="cphone">${esc(S.phone)}</div>`:''}</span>
+  <span class="cinfo"><span class="clabel">Client</span><div class="cname">${esc(clientName(S))}</div>${S.phone?`<div class="cphone">${esc(S.phone)}</div>`:''}${statusBadge(S)}</span>
   <span class="change">Change ›</span></button>`;
 }
 function clientsHTML(){
-  let h=`<h1>Clients</h1><p class="sub">Each client has separate works, total and sheet. Tap a client to open.</p>
-  <button class="bigadd" onclick="startClientForm()">+ &nbsp;Add New Client</button>`;
-  for(const c of DB.clients){
-    const active=c.id===S.id, parts=c.items.reduce((a,w)=>a+w.parts.length,0);
-    h+=`<button class="clientcard ${active?'active':''}" onclick="switchClient('${c.id}')">
+  const counts={all:DB.clients.length,pending:0,approved:0,declined:0};
+  DB.clients.forEach(c=>counts[statusOf(c)]++);
+  const shown=statusFilter==='all'?DB.clients:DB.clients.filter(c=>statusOf(c)===statusFilter);
+  let h=`<h1>Clients</h1><p class="sub">See every quote status. Tap a client to open works.</p>
+  <button class="bigadd" onclick="startClientForm()">+ &nbsp;Add New Client</button>
+  <div class="filters">${[['all','All'],['pending','● Pending'],['approved','● Approved'],['declined','● Declined']].map(([f,l])=>`<button class="filter ${statusFilter===f?'on':''}" onclick="setFilter('${f}')">${l} <b>${counts[f]}</b></button>`).join('')}</div>`;
+  if(!shown.length)return h+`<div class="empty">No ${statusFilter} clients.</div>`;
+  for(const c of shown){
+    const active=c.id===S.id, parts=c.items.reduce((a,w)=>a+w.parts.length,0), st=statusOf(c);
+    h+=`<button class="clientcard ${st} ${active?'active':''}" onclick="switchClient('${c.id}')">
       <span class="avatar">${esc(initial(c))}</span>
       <span class="cinfo"><div class="cname">${esc(clientName(c))}</div>
       <div class="cmeta">${c.phone?esc(c.phone)+'<br>':''}${c.items.length} work${c.items.length!==1?'s':''} · ${parts} part${parts!==1?'s':''}</div>
-      ${active?'<span class="badge">OPEN NOW</span>':''}</span>
+      ${statusBadge(c)}${active?' <span class="badge">OPEN NOW</span>':''}</span>
       <span class="ctotal">${money(clientTotal(c))}</span></button>
+    <div class="statusrow">${Object.keys(STATUS).map(k=>`<button class="statusbtn ${k} ${st===k?'on':''}" onclick="setStatus('${c.id}','${k}')">${STATUS[k]}</button>`).join('')}</div>
     <div class="cardbtns"><button onclick="startClientForm('${c.id}')">Edit name / phone</button>
     <button class="del" onclick="askDeleteClient('${c.id}')">Delete client</button></div>`;
   }
@@ -296,7 +326,7 @@ function saveClientForm(){
   if(!name){$('#cfErr').textContent='Type the client name.';return}
   if(phone&&phone.replace(/\D/g,'').length<10){$('#cfErr').textContent='Check the phone number.';return}
   if(editingClientId){const c=DB.clients.find(x=>x.id===editingClientId);if(c){c.name=name;c.phone=phone;c.sample=false}}
-  else{const c={id:uid('c'),name,phone,sample:false,items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
+  else{const c={id:uid('c'),name,phone,sample:false,status:'pending',items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
   save();toast(editingClientId?'Client saved ✓':'Client added ✓');editingClientId=null;go('works');
 }
 function switchClient(id){const c=DB.clients.find(x=>x.id===id);if(!c)return;
