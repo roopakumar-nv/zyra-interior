@@ -244,11 +244,19 @@ input:focus{border-color:var(--gold)}
 .stotal span:last-child{font-size:22px;font-weight:900;white-space:nowrap}
 .stotal small{display:block;font-size:11.5px;color:#8a7a63;font-weight:600;margin-top:2px}
 .snote{color:#8a7a63;font-size:12px;text-align:center;margin:13px 0 0;line-height:1.55}
-.discrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
-.discrow>div{min-width:0}
-.discchips{display:grid;grid-template-columns:56px 56px;gap:8px}
-.discchips button{border:1.5px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;height:48px;padding:0;font-weight:800;font-size:14px;cursor:pointer}
-.discchips button.on{border-color:var(--gold);color:var(--gold)}
+.roundbox{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+.roundbox h3{margin:0;font-size:15px}.roundbox .rsub{color:var(--mut);font-size:12.5px;line-height:1.45;margin:3px 0 10px}
+.roundmodes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:8px}
+.roundmodes button,.roundopts button{border:1.5px solid var(--line);background:var(--card2);color:var(--mut);border-radius:11px;min-height:42px;padding:7px 4px;font-weight:800;font-size:13px;cursor:pointer;line-height:1.25}
+.roundmodes button small{display:block;font-size:10.5px;font-weight:700;color:var(--gold);margin-top:1px}
+.roundopts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.roundopts button{text-align:left;padding:9px 11px;color:var(--txt)}
+.roundopts button span{display:block;color:var(--mut);font-size:12px;font-weight:700;margin-top:2px}
+.roundopts button b{font-size:15px}
+.roundmodes button.on,.roundopts button.on{border-color:var(--gold);background:var(--goldsoft);color:var(--goldtxt)}
+.roundfinal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);font-weight:700}
+.roundfinal b{font-size:18px;color:var(--txt);white-space:nowrap}
+.sline.roundline{color:#7a5c14}.sline.roundline small{display:block;color:#9a865f;font-size:12px;margin-top:2px;font-weight:400}
 .sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
 .sharegrid button{border-radius:13px;height:48px;padding:0 7px;font-size:14.5px;white-space:nowrap;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--txt)}
 .sharegrid .wa{background:var(--wabg);border-color:var(--waline);color:var(--watxt)}
@@ -340,9 +348,9 @@ function normalizePayments(list){
   return (Array.isArray(list)?list:[]).filter(x=>x&&typeof x==='object'&&(+x.amount)>0).map(x=>({id:x.id||uid('pay'),amount:Math.round((+x.amount)*100)/100,date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:'',note:String(x.note||'').slice(0,80)}));
 }
 function normalizeClient(c){
-  const st=['pending','approved','declined'].includes(c.status)?c.status:'pending';return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),locality:String(c.locality||(c.sample?'Pollachi':'')),sample:!!c.sample,status:st,discount:Math.max(0,+c.discount||0),payments:normalizePayments(c.payments),items:normalizeItems(c.items)};
+  const st=['pending','approved','declined'].includes(c.status)?c.status:'pending';return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),locality:String(c.locality||(c.sample?'Pollachi':'')),sample:!!c.sample,status:st,discount:Math.round(Math.max(0,+c.discount||0)),roundStep:[0,100,500,1000].includes(+c.roundStep)?+c.roundStep:0,roundMode:['down','nearest','up'].includes(c.roundMode)?c.roundMode:'down',payments:normalizePayments(c.payments),items:normalizeItems(c.items)};
 }
-function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',locality:'Pollachi',sample:true,status:'pending',discount:0,payments:[{id:'sample-pay1',amount:20000,date:new Date().toISOString().slice(0,10),note:'Advance'}],items:sampleItems()};return{clients:[c],activeId:c.id}}
+function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',locality:'Pollachi',sample:true,status:'pending',discount:0,roundStep:0,roundMode:'down',payments:[{id:'sample-pay1',amount:20000,date:new Date().toISOString().slice(0,10),note:'Advance'}],items:sampleItems()};return{clients:[c],activeId:c.id}}
 function normalizeDB(raw){
   if(raw&&Array.isArray(raw.clients)&&raw.clients.length){
     const clients=raw.clients.filter(c=>c&&typeof c==='object').map(normalizeClient);
@@ -370,8 +378,19 @@ const workAmt=w=>w.parts.reduce((a,p)=>a+amt(p),0);
 const roomAmt=ws=>ws.reduce((a,w)=>a+workAmt(w),0);
 const total=()=>S.items.reduce((a,w)=>a+workAmt(w),0);
 const clientSubtotal=c=>c.items.reduce((a,w)=>a+workAmt(w),0);
-const clientDiscount=c=>Math.min(Math.max(0,+c.discount||0),clientSubtotal(c));
-const clientTotal=c=>clientSubtotal(c)-clientDiscount(c);
+const clientDiscount=c=>Math.min(Math.round(Math.max(0,+c.discount||0)),Math.round(clientSubtotal(c)));
+const roundStepOf=c=>[100,500,1000].includes(+c.roundStep)?+c.roundStep:0;
+const roundModeOf=c=>['down','nearest','up'].includes(c.roundMode)?c.roundMode:'down';
+function roundedFigure(base,step,mode){
+  const b=Math.round(Math.max(0,base||0));
+  if(!step||b<=0)return b;
+  let r=mode==='up'?Math.ceil(b/step)*step:mode==='nearest'?Math.round(b/step)*step:Math.floor(b/step)*step;
+  if(r<=0)r=b; // never round a small quote away to zero
+  return r;
+}
+const clientBase=c=>clientSubtotal(c)-clientDiscount(c);
+const clientTotal=c=>{const step=roundStepOf(c);return step?roundedFigure(clientBase(c),step,roundModeOf(c)):clientBase(c)};
+const clientRoundAdj=c=>roundStepOf(c)?clientTotal(c)-Math.round(clientBase(c)):0;
 const workSqft=w=>w.parts.reduce((a,p)=>a+sqft(p),0);
 const roomSqft=ws=>ws.reduce((a,w)=>a+workSqft(w),0);
 const fmtSq=n=>n.toFixed(1)+' sq.ft';
@@ -383,6 +402,7 @@ const balanceTotal=()=>clientBalance(S);
 const fmtDate=d=>{if(!d)return'No date';const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
 const sortedPayments=c=>[...(c.payments||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
 const courtesyAmt=()=>clientDiscount(S);
+const roundAdj=()=>clientRoundAdj(S);
 const clientName=c=>(c.name||'').trim()||'New Client';
 const initial=c=>clientName(c).trim().charAt(0).toUpperCase()||'C';
 const partLabel=p=>p.part||p.material||'Part';
@@ -478,7 +498,7 @@ function saveClientForm(){
   if(!name){$('#cfErr').textContent='Type the client name.';return}
   if(phone&&phone.replace(/\D/g,'').length<10){$('#cfErr').textContent='Check the phone number.';return}
   if(editingClientId){const c=DB.clients.find(x=>x.id===editingClientId);if(c){c.name=name;c.locality=locality;c.phone=phone;c.sample=false}}
-  else{const c={id:uid('c'),name,locality,phone,sample:false,status:'pending',discount:0,payments:[],items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
+  else{const c={id:uid('c'),name,locality,phone,sample:false,status:'pending',discount:0,roundStep:0,roundMode:'down',payments:[],items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
   const wasEdit=!!editingClientId;save();toast(wasEdit?'Client saved ✓':'Client added ✓');editingClientId=null;
   if(measureAfterClient&&!wasEdit){measureAfterClient=false;startAdd()}else{measureAfterClient=false;go('works')}
 }
@@ -531,7 +551,8 @@ function worksHTML(){
 function summaryHTML(){
   const sub=total(),cut=courtesyAmt(),paid=paidTotal(),bal=balanceTotal();
   let h=`<div class="sline"><span>Subtotal</span><b>${money(sub)}</b></div>
-  ${cut>0?`<div class="sline courtesy"><span>✦ With our compliments<small>A little something from us, with thanks for trusting us.</small></span><b>− ${money(cut)}</b></div>`:''}`;
+  ${cut>0?`<div class="sline courtesy"><span>✦ With our compliments<small>A little something from us, with thanks for trusting us.</small></span><b>− ${money(cut)}</b></div>`:''}
+  ${roundAdj()<0?`<div class="sline roundline"><span>✦ Rounded down for you<small>To the nearest ${money(roundStepOf(S))} — a clean, final figure.</small></span><b>− ${money(-roundAdj())}</b></div>`:roundAdj()>0?`<div class="sline roundline"><span>Rounded to a neat figure<small>To the nearest ${money(roundStepOf(S))} — a clean, final figure.</small></span><b>+ ${money(roundAdj())}</b></div>`:''}`;
   if(paid>0){
     h+=`<div class="sline"><span>Total amount<small style="display:block;color:#8a7a63;font-size:12px;margin-top:2px">${fmtSq(clientSqft(S))} in all</small></span><b>${money(payable())}</b></div>
     <div class="sline paidline"><span>✓ Received with thanks</span><b>− ${money(paid)}</b></div>`;
@@ -545,19 +566,33 @@ function summaryHTML(){
   }
   return h;
 }
+function refreshSheetMoney(){
+  const box=document.getElementById('sheetSummary');if(box)box.innerHTML=summaryHTML();
+  const rb=document.getElementById('roundBox');if(rb)rb.innerHTML=roundControlsHTML();
+  $('#headTotal').textContent=money(payable());
+  const pb=document.getElementById('sheetPayBtn');if(pb)pb.textContent='₹ Payments — Received '+money(paidTotal())+' · Balance '+money(balanceTotal());
+}
 function setDiscount(v){
   let n=parseFloat(v);if(isNaN(n)||n<0)n=0;
-  S.discount=Math.min(n,total());save();
-  const box=document.getElementById('sheetSummary');if(box)box.innerHTML=summaryHTML();
+  S.discount=Math.min(Math.round(n),Math.round(total()));save();
+  refreshSheetMoney();
   const inp=document.getElementById('discInput');if(inp&&document.activeElement!==inp)inp.value=S.discount||'';
-  $('#headTotal').textContent=money(payable());
-  document.querySelectorAll('.discchips button').forEach(b=>b.classList.remove('on'));
 }
-function setDiscountPct(pct){
-  const v=Math.round(total()*pct/100/10)*10;
-  const inp=document.getElementById('discInput');if(inp)inp.value=v||'';
-  setDiscount(v);
-  document.querySelectorAll('.discchips button').forEach(b=>b.classList.toggle('on',+b.dataset.pct===pct));
+function setRoundMode(mode){if(!['down','nearest','up'].includes(mode))return;S.roundMode=mode;save();refreshSheetMoney()}
+function setRoundStep(step){S.roundStep=[0,100,500,1000].includes(+step)?+step:0;save();refreshSheetMoney();
+  toast(S.roundStep?('Final total '+money(payable())+' ✓'):'Round-off removed')}
+function roundControlsHTML(){
+  const base=Math.round(clientBase(S)),step=roundStepOf(S),mode=roundModeOf(S);
+  const modeBtn=(m,label,note)=>`<button class="${mode===m?'on':''}" onclick="setRoundMode('${m}')">${label}${note?`<small>${note}</small>`:''}</button>`;
+  const opt=(st,label)=>{
+    const fin=st?roundedFigure(base,st,mode):base,adj=fin-base;
+    const note=!st?'Exact amount':adj<0?('You give '+money(-adj)+' less'):adj>0?('Adds '+money(adj)):'Already a neat figure';
+    return `<button class="${step===st?'on':''}" onclick="setRoundStep(${st})">${label}<span>${note}</span><b>${money(fin)}</b></button>`;
+  };
+  return `<h3>Round off final total</h3><p class="rsub">Pick a clean final figure. <b>Round down</b> is the client-friendly choice — they pay a little less, never more.</p>
+  <div class="roundmodes">${modeBtn('down','Round down','Recommended')}${modeBtn('nearest','Nearest','')}${modeBtn('up','Round up','')}</div>
+  <div class="roundopts">${opt(0,'No round-off')}${opt(100,'₹100 round-off')}${opt(500,'₹500 round-off')}${opt(1000,'₹1,000 round-off')}</div>
+  <div class="roundfinal"><span>${step?('Final total · '+money(step)+' round-off'):'Final total · exact'}</span><b>${money(payable())}</b></div>`;
 }
 let editingPaymentId=null;
 let payFilter='all';
@@ -673,11 +708,11 @@ function sheetHTML(){
   <input id="clientName" placeholder="e.g. Kumar Residence" value="${esc(S.name||'')}" oninput="S.name=this.value;save();document.getElementById('sheetClient').textContent=this.value||'Estimate'">
   <label for="clientPhone">Phone number (optional)</label>
   <input id="clientPhone" type="tel" inputmode="tel" placeholder="e.g. 98765 43210" value="${esc(S.phone||'')}" oninput="S.phone=this.value;save()">
-  <label for="discInput">Discount ₹ (optional, only you see this)</label>
-  <div class="discrow"><div><input id="discInput" type="number" inputmode="decimal" min="0" placeholder="0" value="${S.discount?esc(S.discount):''}" oninput="setDiscount(this.value)"></div>
-  <div class="discchips"><button data-pct="5" onclick="setDiscountPct(5)">5%</button><button data-pct="10" onclick="setDiscountPct(10)">10%</button></div></div>
-  <p class="qsub" style="margin:8px 0 0">On the sheet it appears softly as “With our compliments”.</p>
-  <button class="ghost" style="margin-top:12px" onclick="go('payments')">₹ Payments — Received ${money(paidTotal())} · Balance ${money(balanceTotal())}</button></div>
+  <label for="discInput">Discount amount ₹ (optional, only you see this)</label>
+  <input id="discInput" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 2000" value="${S.discount?esc(S.discount):''}" oninput="setDiscount(this.value)">
+  <p class="qsub" style="margin:8px 0 0">Amount only — no percentage. On the sheet it appears softly as “With our compliments”.</p>
+  <div class="roundbox" id="roundBox">${roundControlsHTML()}</div>
+  <button class="ghost" id="sheetPayBtn" style="margin-top:12px" onclick="go('payments')">₹ Payments — Received ${money(paidTotal())} · Balance ${money(balanceTotal())}</button></div>
   <div class="sheet" id="sheetBox">
     <div class="slogo">ZYRA</div><div class="ssub">INTERIOR</div>
     <p class="stag">Your home, measured with care.</p>
@@ -706,6 +741,8 @@ function sheetText(){
   }
   t+=`\nSubtotal: ${money(total())}\n`;
   if(courtesyAmt()>0)t+=`✦ With our compliments: − ${money(courtesyAmt())}\n  A little something from us, with thanks for trusting us.\n`;
+  if(roundAdj()<0)t+=`✦ Rounded down for you: − ${money(-roundAdj())}\n  To the nearest ${money(roundStepOf(S))} — a clean, final figure.\n`;
+  else if(roundAdj()>0)t+=`Rounded to a neat figure: + ${money(roundAdj())}\n  To the nearest ${money(roundStepOf(S))} — a clean, final figure.\n`;
   if(paidTotal()>0){
     t+=`Total amount: ${money(payable())} (${fmtSq(clientSqft(S))} in all)\n`;
     t+=`✓ Received with thanks: − ${money(paidTotal())}\n`;
@@ -836,7 +873,7 @@ function askDelete(){showModal('Delete this part?','This part measurement will b
   if(w){w.parts=w.parts.filter(p=>p.id!==W.partId);if(!w.parts.length)S.items=S.items.filter(x=>x.id!==w.id)}
   save();closeWiz();toast('Deleted')})}
 function askClear(){showModal('Clear works for '+clientName(S)+'?',(S.sample?'Sample works will be removed. Other clients are not touched.':'All measurements for this client will be removed. Other clients are not touched.'),'Clear',()=>{
-  if(S.sample){S.name='';S.phone='';S.locality='';S.payments=[];S.discount=0}S.sample=false;S.items=[];save();render();toast('Cleared')})}
+  if(S.sample){S.name='';S.phone='';S.locality='';S.payments=[];S.discount=0;S.roundStep=0;S.roundMode='down'}S.sample=false;S.items=[];save();render();toast('Cleared')})}
 function showModal(title,msg,btn,fn){$('#mbox').innerHTML=`<h3>${esc(title)}</h3><p>${esc(msg)}</p>
   <button class="danger" id="mYes">${esc(btn)}</button><button class="cancel" onclick="hideModal()">Cancel</button>`;
   $('#modal').classList.add('open');$('#mYes').onclick=()=>{hideModal();fn()}}
