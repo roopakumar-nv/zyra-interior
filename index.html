@@ -145,9 +145,9 @@ works:[
 {title:'Bedroom Gypsum Ceiling',place:'Pollachi',material:'Gypsum · Ceiling White',area:'126 sq.ft',amount:11970,bg:'linear-gradient(135deg,#d8d2c4,#fffaf0 55%,#8d9299)'},
 {title:'UPVC Windows — New Home',place:'Udumalpet',material:'UPVC · White',area:'45 sq.ft',amount:18900,bg:'linear-gradient(135deg,#26303a,#9fc7d8 55%,#101820)'}],
 enquiries:[]};
-let S;try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){S=structuredClone(seed)}
+let S;try{S=JSON.parse(localStorage.getItem(KEY));if(!S||!Array.isArray(S.projects)||!S.projects.length||!Array.isArray(S.materials)||!S.materials.length)throw 0}catch(e){S=structuredClone(seed)}
 S.projects.forEach(p=>p.items.forEach(i=>{if(!i.category)i.category=inferCategory(i)}));
-const $=s=>document.querySelector(s), money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const $=s=>document.querySelector(s), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const proj=()=>S.projects.find(p=>p.id===S.projectId)||S.projects[0];
 const sqft=i=>(i.w+i.wi/12)*(i.h+i.hi/12)*i.qty, amt=i=>sqft(i)*i.rate;
@@ -158,7 +158,7 @@ return[...map.entries()].map(([label,items])=>({label,items,area:items.reduce((a
 .sort((a,b)=>{const ai=CATEGORIES.indexOf(a.label),bi=CATEGORIES.indexOf(b.label);return(ai<0?99:ai)-(bi<0?99:bi)})}
 const CAT_ICON={'Hall / Living':'⌂','Bedroom 1':'▣','Bedroom 2':'▣','Bedroom 3':'▣','Kitchen':'♨','Pooja Room':'✦','Bathroom':'◐','Balcony':'☀','Staircase':'⌁','Office':'▤'};
 function categorySummary(p){const g=groupedItems(p);if(!g.length)return emptyState('No categories yet','Add your first measurement — Hall, Bedroom, Kitchen, Pooja Room and more.');const t=total(p)||1;
-return`<div class="catcards">${g.map(x=>`<div class="catcard"><div class="ic">${CAT_ICON[x.label]||'✧'}</div><b>${x.label}</b><div class="small mut">${x.items.length} item${x.items.length>1?'s':''} · ${x.area.toFixed(1)} sq.ft</div><div class="amt">${money(x.amount)}</div><div class="catbar"><i style="width:${Math.max(4,x.amount/t*100)}%"></i></div></div>`).join('')}</div>`}
+return`<div class="catcards">${g.map(x=>`<div class="catcard"><div class="ic">${CAT_ICON[x.label]||'✧'}</div><b>${esc(x.label)}</b><div class="small mut">${x.items.length} item${x.items.length>1?'s':''} · ${x.area.toFixed(1)} sq.ft</div><div class="amt">${money(x.amount)}</div><div class="catbar"><i style="width:${Math.max(4,x.amount/t*100)}%"></i></div></div>`).join('')}</div>`}
 function emptyState(t,p){return`<div class="empty"><div class="big">✦</div><h3>${t}</h3><p>${p}</p></div>`}
 function stickySummary(p,actions=''){return`<div class="stickybar noprint"><div class="nums"><div><small>Total Estimate</small><b>${money(total(p))}</b></div><div><small>Advance</small><b>${money(p.advance)}</b></div><div><small>Balance</small><b style="color:var(--gold)">${money(total(p)-p.advance)}</b></div></div><div class="row">${actions}</div></div>`}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
@@ -174,40 +174,40 @@ function dash(){const gt=S.projects.reduce((a,p)=>a+total(p),0),adv=S.projects.r
 $('#app').innerHTML=hero('Every measurement. Every rupee. Clear.','Add work category-wise — Hall, Bedroom 1/2/3, Kitchen, Pooja Room and more — with material, colour, width, height and your rate per sq.ft. ZYRA calculates area and amount instantly.')+
 `<div class="grid g4">${[['Projects',S.projects.length],['Total Estimate',money(gt)],['Advance Received',money(adv)],['Balance',money(gt-adv)]].map(x=>`<div class="card stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
 <div class="row between" style="margin:24px 0 14px"><h2>Buildings / Customers</h2><button class="btn gold" onclick="addProject()">+ Add Building</button></div>
-<div class="grid g3">${S.projects.map(p=>`<div class="card"><span class="badge">${p.stage}</span><h3 style="margin-top:12px">${p.customer}</h3><div class="mut">${p.place} · ${groupedItems(p).length} categories · ${p.items.length} work items</div><h2 style="margin:14px 0">${money(total(p))}</h2><div class="progress"><i style="width:${p.progress}%"></i></div><div class="row" style="margin-top:16px"><button class="btn" onclick="openProject('${p.id}')">Measurements</button><button class="btn alt" onclick="openEstimate('${p.id}')">Estimate</button></div></div>`).join('')}</div>
+<div class="grid g3">${S.projects.map(p=>`<div class="card"><span class="badge">${esc(p.stage)}</span><h3 style="margin-top:12px">${esc(p.customer)}</h3><div class="mut">${esc(p.place)} · ${groupedItems(p).length} categories · ${p.items.length} work items</div><h2 style="margin:14px 0">${money(total(p))}</h2><div class="progress"><i style="width:${p.progress}%"></i></div><div class="row" style="margin-top:16px"><button class="btn" onclick="openProject('${p.id}')">Measurements</button><button class="btn alt" onclick="openEstimate('${p.id}')">Estimate</button></div></div>`).join('')}</div>
 <div class="row noprint" style="margin-top:22px"><button class="btn alt" onclick="resetDemo()">Reset Demo Data</button></div>`}
 function openProject(id){S.projectId=id;S.view='Projects';render()} function openEstimate(id){S.projectId=id;S.view='Estimate';render()}
-function itemTable(p,edit){const groups=groupedItems(p);return `<div class="tablewrap"><table><thead><tr><th>Work</th><th>Material</th><th>Colour</th><th>Size</th><th>Qty</th><th>Area</th><th>Rate</th><th>Amount</th>${edit?'<th></th>':''}</tr></thead><tbody>
-${groups.map(g=>`<tr class="catrow"><td colspan="${edit?9:8}">${g.label} <span class="small mut">· ${g.items.length} item${g.items.length>1?'s':''}</span></td></tr>
-${g.items.map(i=>`<tr><td><b>${i.room}</b></td><td>${i.material}</td><td>${i.color}</td><td>${i.w}'${i.wi}" × ${i.h}'${i.hi}"</td><td>${i.qty}</td><td>${sqft(i).toFixed(1)} sq.ft</td><td>${money(i.rate)}</td><td><b>${money(amt(i))}</b></td>${edit?`<td><button class="btn alt" onclick="delItem('${i.id}')">Delete</button></td>`:''}</tr>`).join('')}
-<tr class="subrow"><td colspan="5">${g.label} Subtotal</td><td>${g.area.toFixed(1)} sq.ft</td><td></td><td>${money(g.amount)}</td>${edit?'<td></td>':''}</tr>`).join('')||'<tr><td colspan="9">✦ No measurements yet — tap + Add Measurement to begin.</td></tr>'}
+function itemTable(p,edit,hideRate){const groups=groupedItems(p);return `<div class="tablewrap"><table><thead><tr><th>Work</th><th>Material</th><th>Colour</th><th>Size</th><th>Qty</th><th>Area</th>${hideRate?'':'<th>Rate</th>'}<th>Amount</th>${edit?'<th></th>':''}</tr></thead><tbody>
+${groups.map(g=>`<tr class="catrow"><td colspan="${edit?9:(hideRate?7:8)}">${esc(g.label)} <span class="small mut">· ${g.items.length} item${g.items.length>1?'s':''}</span></td></tr>
+${g.items.map(i=>`<tr><td><b>${esc(i.room)}</b></td><td>${esc(i.material)}</td><td>${esc(i.color)}</td><td>${i.w}'${i.wi}" × ${i.h}'${i.hi}"</td><td>${i.qty}</td><td>${sqft(i).toFixed(1)} sq.ft</td>${hideRate?'':`<td>${money(i.rate)}</td>`}<td><b>${money(amt(i))}</b></td>${edit?`<td><button class="btn alt" onclick="delItem('${i.id}')">Delete</button></td>`:''}</tr>`).join('')}
+<tr class="subrow"><td colspan="5">${esc(g.label)} Subtotal</td><td>${g.area.toFixed(1)} sq.ft</td>${hideRate?'':'<td></td>'}<td>${money(g.amount)}</td>${edit?'<td></td>':''}</tr>`).join('')||'<tr><td colspan="9">✦ No measurements yet — tap + Add Measurement to begin.</td></tr>'}
 </tbody></table></div>`}
-function projects(){const p=proj();$('#app').innerHTML=hero(p.customer+' — '+p.place,`${p.stage} · ${p.progress}% complete · Advance ${money(p.advance)} · Balance ${money(total(p)-p.advance)}`)+
-`<div class="row between" style="margin-bottom:14px"><select style="max-width:320px" onchange="S.projectId=this.value;render()">${S.projects.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${x.customer} — ${x.place}</option>`).join('')}</select>
+function projects(){const p=proj();$('#app').innerHTML=hero(esc(p.customer)+' — '+esc(p.place),`${esc(p.stage)} · ${p.progress}% complete · Advance ${money(p.advance)} · Balance ${money(total(p)-p.advance)}`)+
+`<div class="row between" style="margin-bottom:14px"><select style="max-width:320px" onchange="S.projectId=this.value;render()">${S.projects.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.customer)} — ${esc(x.place)}</option>`).join('')}</select>
 <button class="btn gold" onclick="addItem()">+ Add Measurement</button></div>${categorySummary(p)}${itemTable(p,true)}
 <div class="grid g3" style="margin-top:16px"><div class="card stat"><b>${p.items.reduce((a,i)=>a+sqft(i),0).toFixed(1)}</b><span>Total sq.ft</span></div><div class="card stat"><b>${money(total(p))}</b><span>Estimate Total</span></div><div class="card stat"><b>${money(total(p)-p.advance)}</b><span>Balance</span></div></div>${stickySummary(p,`<button class="btn gold" onclick="addItem()">+ Measurement</button><button class="btn alt" onclick="openEstimate('${p.id}')">Estimate →</button>`)}`}
 function materials(){const edit=S.role==='Owner';$('#app').innerHTML=hero('Materials & Colours','PVC, UPVC, WPC, ACP, Gypsum, MDF and more — each material with colour options and rate per sq.ft.')+
-`<div class="grid g3">${S.materials.map(m=>`<div class="card"><span class="badge">${m.unit}</span><h3 style="margin-top:12px">${m.name}</h3><div class="swatches">${m.colors.map((c,ci)=>`<button type="button" class="sw ${ci===0?'on':''}" aria-label="${c[0]}" title="${c[0]}" style="background:${c[1]}" onclick="pickSwatch(this,'${c[0]}')"></button>`).join('')}</div><div class="sw-label">${m.colors[0][0]}</div><div class="small mut">${m.colors.map(c=>c[0]).join(' · ')}</div>
+`<div class="grid g3">${S.materials.map(m=>`<div class="card"><span class="badge">${esc(m.unit)}</span><h3 style="margin-top:12px">${esc(m.name)}</h3><div class="swatches">${m.colors.map((c,ci)=>`<button type="button" class="sw ${ci===0?'on':''}" aria-label="${esc(c[0])}" title="${esc(c[0])}" style="background:${c[1]}" data-name="${esc(c[0])}" onclick="pickSwatch(this,this.dataset.name)"></button>`).join('')}</div><div class="sw-label">${esc(m.colors[0][0])}</div><div class="small mut">${esc(m.colors.map(c=>c[0]).join(' · '))}</div>
 ${edit?`<label style="margin-top:14px">Rate per sq.ft (₹)<input type="number" value="${m.rate}" onchange="setRate('${m.id}',this.value)"></label>`:`<h2 style="margin-top:14px">${money(m.rate)} <span class="small mut">/ sq.ft onwards</span></h2>`}</div>`).join('')}</div>`}
 function pickSwatch(el,name){const box=el.closest('.card');box.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));el.classList.add('on');const l=box.querySelector('.sw-label');if(l)l.textContent=name}
-function setRate(id,v){S.materials.find(m=>m.id===id).rate=+v||0;save();toast('Rate updated')}
+function setRate(id,v){S.materials.find(m=>m.id===id).rate=Math.max(0,+v||0);save();toast('Rate updated')}
 function works(){ $('#app').innerHTML=hero('Past Work','Real completed interior material work — walls, ceilings, windows, counters and panels.')+
-`<div class="grid g2">${S.works.map(w=>`<div class="card"><div class="work" data-tag="${w.place}" style="background:${w.bg}"></div><h3>${w.title}</h3><div class="mut">${w.material}</div><div class="row between" style="margin-top:12px"><span class="badge">${w.area}</span><b>${money(w.amount)}</b></div></div>`).join('')}</div>`}
-function estimate(){const p=proj();$('#app').innerHTML=hero('Estimate — '+p.customer,`${p.place} · Category-wise estimate · Prepared by ZYRA Interior · Developed by RK`)+categorySummary(p)+itemTable(p,false)+
+`<div class="grid g2">${S.works.map(w=>`<div class="card"><div class="work" data-tag="${esc(w.place)}" style="background:${w.bg}"></div><h3>${esc(w.title)}</h3><div class="mut">${esc(w.material)}</div><div class="row between" style="margin-top:12px"><span class="badge">${esc(w.area)}</span><b>${money(w.amount)}</b></div></div>`).join('')}</div>`}
+function estimate(){const p=proj();$('#app').innerHTML=hero('Estimate — '+esc(p.customer),`${esc(p.place)} · Category-wise estimate · Prepared by ZYRA Interior · Developed by RK`)+categorySummary(p)+itemTable(p,false)+
 `<div class="grid g3" style="margin-top:16px"><div class="card stat"><b>${money(total(p))}</b><span>Total</span></div>
-<div class="card"><label>Advance Received (₹)<input type="number" value="${p.advance}" onchange="proj().advance=+this.value||0;render()"></label></div>
+<div class="card"><label>Advance Received (₹)<input type="number" value="${p.advance}" onchange="proj().advance=Math.max(0,+this.value||0);render()"></label></div>
 <div class="card stat"><b>${money(total(p)-p.advance)}</b><span>Balance Payable</span></div></div>
 ${stickySummary(p,`<button class="btn gold" onclick="window.print()">Print / PDF</button><button class="btn" onclick="shareWA()">WhatsApp Share</button>`)}`}
-function client(){const p=S.projects[0];$('#app').innerHTML=hero('Welcome, '+p.customer,`Your ${p.place} interior work is ${p.progress}% complete — ${p.stage}.`)+
+function client(){const p=S.projects[0];$('#app').innerHTML=hero('Welcome, '+esc(p.customer),`Your ${esc(p.place)} interior work is ${p.progress}% complete — ${esc(p.stage)}.`)+
 `<div class="card"><div class="row between"><h3>Work Progress</h3><b>${p.progress}%</b></div><div class="progress" style="margin:14px 0"><i style="width:${p.progress}%"></i></div><div class="small mut">Measurement → Material Selection → Material Work → Finishing → Handover</div></div>
-<div style="height:16px"></div>${categorySummary(p)}${itemTable(p,false)}
+<div style="height:16px"></div>${categorySummary(p)}${itemTable(p,false,true)}
 <div class="grid g3" style="margin-top:16px"><div class="card stat"><b>${money(total(p))}</b><span>Your Estimate</span></div><div class="card stat"><b>${money(p.advance)}</b><span>Advance Paid</span></div><div class="card stat"><b>${money(total(p)-p.advance)}</b><span>Balance</span></div></div>${stickySummary(p,'<span class="badge">✦ Transparent pricing</span>')}`}
 function home(){ $('#app').innerHTML=hero('Interior material work, measured clearly.','PVC panels, UPVC windows, WPC louvers, ACP, gypsum ceilings and more — with transparent per sq.ft pricing.')+
 `<div class="row" style="margin-bottom:18px"><button class="btn gold" onclick="go('Enquiry')">Get Free Estimate</button><button class="btn alt" onclick="go('Past Work')">See Past Work</button></div>
-<div class="grid g3">${S.materials.slice(0,3).map(m=>`<div class="card"><h3>${m.name}</h3><div class="swatches">${m.colors.map((c,ci)=>`<button type="button" class="sw ${ci===0?'on':''}" title="${c[0]}" style="background:${c[1]}" onclick="pickSwatch(this,'${c[0]}')"></button>`).join('')}</div><div class="sw-label">${m.colors[0][0]}</div><b>${money(m.rate)} / sq.ft onwards</b></div>`).join('')}</div>`}
+<div class="grid g3">${S.materials.slice(0,3).map(m=>`<div class="card"><h3>${esc(m.name)}</h3><div class="swatches">${m.colors.map((c,ci)=>`<button type="button" class="sw ${ci===0?'on':''}" title="${esc(c[0])}" style="background:${c[1]}" data-name="${esc(c[0])}" onclick="pickSwatch(this,this.dataset.name)"></button>`).join('')}</div><div class="sw-label">${esc(m.colors[0][0])}</div><b>${money(m.rate)} / sq.ft onwards</b></div>`).join('')}</div>`}
 function enquiry(){ $('#app').innerHTML=hero('Get a Free Estimate','Tell us your building and work needed. We will call you back with measurement and pricing.')+
 `<div class="card"><form class="form" onsubmit="sendEnquiry(event)"><label>Name<input required id="eqName"></label><label>Phone<input required id="eqPhone"></label><label>Place<input required id="eqPlace"></label>
-<label>Work Needed<select id="eqWork">${S.materials.map(m=>`<option>${m.name}</option>`).join('')}<option>Complete Interior Material Work</option></select></label>
+<label>Work Needed<select id="eqWork">${S.materials.map(m=>`<option>${esc(m.name)}</option>`).join('')}<option>Complete Interior Material Work</option></select></label>
 <label class="full">Message<textarea id="eqMsg" rows="3" placeholder="New building, living room wall + ceiling..."></textarea></label>
 <button class="btn gold">Send Enquiry</button></form></div>`}
 function sendEnquiry(e){e.preventDefault();S.enquiries.push({name:eqName.value,phone:eqPhone.value,place:eqPlace.value,work:eqWork.value,msg:eqMsg.value});save();toast('Enquiry sent. We will call you soon.');e.target.reset()}
@@ -217,7 +217,7 @@ function addProject(){openModal(`<h2>Add Building / Customer</h2><form class="fo
 <label>Customer / Building<input required id="npName" placeholder="Kumar Residence"></label><label>Place<input required id="npPlace"></label><label>Phone<input id="npPhone"></label>
 <div class="row full"><button class="btn gold">Save Building</button><button type="button" class="btn alt" onclick="closeModal()">Cancel</button></div></form>`)}
 function saveProject(e){e.preventDefault();const id='p'+Date.now();S.projects.unshift({id,customer:npName.value,place:npPlace.value,phone:npPhone.value,stage:'Measurement Done',progress:10,advance:0,items:[]});S.projectId=id;closeModal();S.view='Projects';render();toast('Building added')}
-function addItem(){const m=S.materials[0];openModal(`<h2>Add Measurement</h2><p class="mut small">${proj().customer} — enter size and your rate, amount auto-calculates.</p>
+function addItem(){const m=S.materials[0];openModal(`<h2>Add Measurement</h2><p class="mut small">${esc(proj().customer)} — enter size and your rate, amount auto-calculates.</p>
 <form class="form" onsubmit="saveItem(event)" style="margin-top:14px">
 <label>Category<select id="itCategory" onchange="catChanged()">${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></label>
 <label id="customCatWrap" style="display:none">Custom Category<input id="itCustomCategory" placeholder="Dining / Study / Store Room"></label>
@@ -241,18 +241,18 @@ function partsChanged(){const parts=WORK_PARTS[itCategory.value]||WORK_PARTS.Cus
 function partChanged(){const v=itPart.value;customPartWrap.style.display=v==='Custom'?'grid':'none';
 if(v!=='Custom'){itRoom.value=v;const mat=PART_MATERIAL[v];if(mat&&S.materials.some(m=>m.name===mat)){itMat.value=mat;matChanged()}}else{itRoom.value=itCustomPart.value||'';calcPreview()}}
 function matChanged(){const m=S.materials.find(x=>x.name===itMat.value);itColor.innerHTML=m.colors.map(c=>`<option>${c[0]}</option>`).join('');itColor.value=m.colors[0][0];itRate.value=m.rate;renderSwatches();calcPreview()}
-function renderSwatches(){const m=S.materials.find(x=>x.name===itMat.value);itSwatches.innerHTML=m.colors.map(c=>`<button type="button" class="sw ${c[0]===itColor.value?'on':''}" title="${c[0]}" aria-label="${c[0]}" style="background:${c[1]}" onclick="itColor.value='${c[0]}';colorChanged()"></button>`).join('')}
+function renderSwatches(){const m=S.materials.find(x=>x.name===itMat.value);itSwatches.innerHTML=m.colors.map(c=>`<button type="button" class="sw ${c[0]===itColor.value?'on':''}" title="${esc(c[0])}" aria-label="${c[0]}" style="background:${c[1]}" data-name="${esc(c[0])}" onclick="itColor.value=this.dataset.name;colorChanged()"></button>`).join('')}
 function colorChanged(){renderSwatches();calcPreview()}
-function calcPreview(){const i={w:+itW.value||0,wi:+itWi.value||0,h:+itH.value||0,hi:+itHi.value||0,qty:+itQty.value||1,rate:+itRate.value||0};
+function calcPreview(){const i={w:Math.max(0,+itW.value||0),wi:Math.min(11,Math.max(0,+itWi.value||0)),h:Math.max(0,+itH.value||0),hi:Math.min(11,Math.max(0,+itHi.value||0)),qty:Math.max(1,+itQty.value||1),rate:Math.max(0,+itRate.value||0)};
 calcBox.textContent=`Area: ${sqft(i).toFixed(1)} sq.ft × ${money(i.rate)} = ${money(amt(i))}`;
 const W=i.w+i.wi/12,H=i.h+i.hi/12,m=S.materials.find(x=>x.name===itMat.value),col=m?m.colors.find(c=>c[0]===itColor.value):null;
 const scale=Math.min(300/Math.max(W,.1),150/Math.max(H,.1)),rw=Math.max(70,W*scale),rh=Math.max(46,H*scale),r=document.getElementById('rectPreview');
 if(r){r.style.width=rw+'px';r.style.height=rh+'px';if(col)r.style.background=`linear-gradient(135deg,${col[1]}cc,${col[1]}55),repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 12px,transparent 12px 24px)`;
 rectLabel.innerHTML=`${itMat.value}<br><span class="small">${itColor.value}${i.qty>1?' × '+i.qty:''}</span>`;
 dimTop.textContent=`↔ Width ${i.w}'${i.wi}"`;dimSide.textContent=`↕ Height ${i.h}'${i.hi}" · Preview scaled to proportion`}}
-function saveItem(e){e.preventDefault();proj().items.push({id:'i'+Date.now(),category:itCategory.value,customCategory:itCategory.value==='Custom'?(itCustomCategory.value.trim()||'Custom'):'',room:itRoom.value,material:itMat.value,color:itColor.value,w:+itW.value||0,wi:+itWi.value||0,h:+itH.value||0,hi:+itHi.value||0,qty:+itQty.value||1,rate:+itRate.value||0});closeModal();render();toast('Measurement added — amount calculated')}
+function saveItem(e){e.preventDefault();proj().items.push({id:'i'+Date.now(),category:itCategory.value,customCategory:itCategory.value==='Custom'?(itCustomCategory.value.trim()||'Custom'):'',room:itRoom.value,material:itMat.value,color:itColor.value,w:Math.max(0,+itW.value||0),wi:Math.min(11,Math.max(0,+itWi.value||0)),h:Math.max(0,+itH.value||0),hi:Math.min(11,Math.max(0,+itHi.value||0)),qty:Math.max(1,+itQty.value||1),rate:Math.max(0,+itRate.value||0)});closeModal();render();toast('Measurement added — amount calculated')}
 function delItem(id){proj().items=proj().items.filter(i=>i.id!==id);render();toast('Item removed')}
-function shareWA(){const p=proj();const txt=`ZYRA Interior Estimate — ${p.customer}, ${p.place}\n`+groupedItems(p).map(g=>`\n${g.label}\n`+g.items.map(i=>`• ${i.room} (${i.material}, ${i.color}) ${sqft(i).toFixed(1)} sq.ft = ${money(amt(i))}`).join('\n')+`\n${g.label} Subtotal: ${money(g.amount)}`).join('\n')+`\n\nTotal: ${money(total(p))}\nAdvance: ${money(p.advance)}\nBalance: ${money(total(p)-p.advance)}`;
+function shareWA(){const p=proj();const txt=`ZYRA Interior Estimate — ${esc(p.customer)}, ${esc(p.place)}\n`+groupedItems(p).map(g=>`\n${esc(g.label)}\n`+g.items.map(i=>`• ${esc(i.room)} (${esc(i.material)}, ${esc(i.color)}) = ${money(amt(i))}`).join('\n')+`\n${esc(g.label)} Subtotal: ${money(g.amount)}`).join('\n')+`\n\nTotal: ${money(total(p))}\nAdvance: ${money(p.advance)}\nBalance: ${money(total(p)-p.advance)}`;
 window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
 function resetDemo(){localStorage.removeItem(KEY);S=structuredClone(seed);render();toast('Demo reset')}
 render();
@@ -302,10 +302,10 @@ function start(){var st=stored();gate.hidden=false;document.body.style.overflow=
  if(!st){stage='set';forgot.hidden=true;show('Create a 4-digit PIN')}
  else{stage='unlock';forgot.hidden=false;show('Enter PIN')}}
 function fail(t){msg.textContent=t;boxes.querySelectorAll('.pinBox').forEach(function(b){b.classList.add('err')});
- setTimeout(function(){buf='';draw()},450)}
+ buf='';setTimeout(draw,450)}
 function done(){
  if(stage==='set'){if(buf.length<4)return fail('Minimum 4 digits');first=buf;stage='confirm';show('Enter PIN again');return}
- if(stage==='confirm'){if(buf!==first){stage='set';return fail('PIN did not match. Try again')}
+ if(stage==='confirm'){if(buf!==first){stage='set';title.textContent='Create a 4-digit PIN';return fail('PIN did not match. Try again')}
   rec='';var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   for(var i=0;i<8;i++)rec+=chars[Math.floor(Math.random()*chars.length)];
   localStorage.setItem(PK,JSON.stringify({pin:hash(first),rec:hash(rec)}));
@@ -318,8 +318,8 @@ function done(){
 }
 function key(k){if(k==='C'){buf=''}else if(k==='⌫'){buf=buf.slice(0,-1)}
  else if(k==='✓'){done();return}
- else if(buf.length<4){buf+=k}
- draw();if(buf.length===4&&(stage==='set'||stage==='confirm'||stage==='unlock'||stage==='reset'))setTimeout(done,180)}
+ else if(buf.length<(stage==='unlock'?6:4)){buf+=k}
+ draw();if(stage==='unlock'&&buf.length>=4){var st=stored();if(st&&hash(buf)===st.pin)setTimeout(done,120);else if(buf.length===6)setTimeout(done,180)}else if(buf.length===4&&(stage==='set'||stage==='confirm'||stage==='reset'))setTimeout(done,180)}
 ['1','2','3','4','5','6','7','8','9','C','0','⌫'].forEach(function(k){
  var b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=function(){key(k)};pad.appendChild(b)});
 var ok=document.createElement('button');ok.type='button';ok.textContent='✓';ok.style.gridColumn='2';ok.onclick=function(){key('✓')};pad.appendChild(ok);
