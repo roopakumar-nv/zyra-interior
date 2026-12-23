@@ -56,6 +56,36 @@ h1{font-size:24px;margin:8px 0 4px}
 .statusbadge.pending{color:var(--gold);border-color:var(--sampleline);background:var(--goldsoft)}
 .statusbadge.approved{color:var(--ok);border-color:var(--ok);background:var(--tickbg)}
 .statusbadge.declined{color:var(--red);border-color:var(--red);background:var(--dangerbg)}
+
+.pipeline{position:relative;overflow:hidden;border-radius:22px;padding:20px;margin:4px 0 16px;color:#f6e8d2;background:linear-gradient(145deg,#3a2417,#211610 58%,#17100c);border:1px solid #5b4028;box-shadow:0 18px 38px rgba(0,0,0,.28)}
+.pipeline:before{content:"";position:absolute;inset:auto -50px -90px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(217,169,96,.34),transparent 68%)}
+.pipeline .plabel{position:relative;font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#d8bd91;font-weight:800}
+.pipeline .ptotal{position:relative;font-size:36px;font-weight:900;margin:5px 0 16px;letter-spacing:-.02em}
+.pstats{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.pstats div{border-top:1px solid rgba(246,232,210,.18);padding-top:10px}
+.pstats span{display:block;font-size:12px;color:#cdb596}.pstats b{font-size:14px}
+.searchwrap{display:flex;gap:9px;align-items:center}
+.searchbox{flex:1;position:relative}.searchbox span{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:18px}
+.searchbox input{font-size:14.5px;padding:15px 10px 15px 40px;border-radius:999px;background:var(--card)}
+.addclient{flex:none;border:1.5px solid var(--sampleline);background:var(--goldsoft);color:var(--goldtxt);border-radius:999px;padding:14px 15px;font-weight:800;cursor:pointer}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:17px;margin:11px 0;box-shadow:0 10px 26px rgba(0,0,0,.10)}
+.qcard.active{border-color:var(--gold)}
+.qtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.qname .statusbadge{margin-top:0;vertical-align:2px}.qname{font-size:18px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.qamt{font-size:19px;font-weight:900;white-space:nowrap}
+.qmeta{color:var(--mut);font-size:13px;margin-top:5px}
+.qworks{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:13px}
+.qworks p{margin:0;color:var(--mut);font-size:14px;line-height:1.45;flex:1}
+.statusselect{flex:none;appearance:none;-webkit-appearance:none;border:1.5px solid var(--line);background:var(--card2);color:var(--txt);border-radius:999px;padding:9px 30px 9px 13px;font-size:13px;font-weight:800;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 55%,calc(100% - 12px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.qfoot{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--partline);margin-top:15px;padding-top:13px}
+.qfoot button{background:none;border:0;color:var(--txt);font-size:14px;font-weight:800;cursor:pointer;padding:5px 2px}
+.qfoot .sheetbtn{color:var(--gold)}
+.qsmall{display:flex;justify-content:flex-end;gap:14px;margin:-3px 4px 8px}
+.qsmall button{background:none;border:0;color:var(--mut);font-size:12px;text-decoration:underline;cursor:pointer;padding:4px}
+.qsmall .del{color:var(--red)}
+.newmeasure{width:100%;margin:18px 0 4px;border:0;border-radius:18px;padding:19px;font-size:17px;font-weight:900;color:#f6e8d2;background:linear-gradient(135deg,#4a2d1b,#24170f);border:1px solid #6a4a2d;cursor:pointer;box-shadow:0 14px 30px rgba(0,0,0,.22)}
+:root[data-theme="light"] .newmeasure{color:#fff7e8}
+@media(max-width:380px){.pipeline .ptotal{font-size:31px}.qamt{font-size:17px}.qworks{align-items:flex-start;flex-direction:column}.statusselect{align-self:flex-end}.addclient{padding:14px 11px}}
 .clientcard.pending{border-left:5px solid var(--gold)}
 .clientcard.approved{border-left:5px solid var(--ok)}
 .clientcard.declined{border-left:5px solid var(--red);opacity:.82}
@@ -229,9 +259,9 @@ function normalizeItems(items){
   return out.filter(w=>w.parts.length);
 }
 function normalizeClient(c){
-  const st=['pending','approved','declined'].includes(c.status)?c.status:'pending';return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),sample:!!c.sample,status:st,items:normalizeItems(c.items)};
+  const st=['pending','approved','declined'].includes(c.status)?c.status:'pending';return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),locality:String(c.locality||(c.sample?'Pollachi':'')),sample:!!c.sample,status:st,items:normalizeItems(c.items)};
 }
-function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',sample:true,status:'pending',items:sampleItems()};return{clients:[c],activeId:c.id}}
+function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',locality:'Pollachi',sample:true,status:'pending',items:sampleItems()};return{clients:[c],activeId:c.id}}
 function normalizeDB(raw){
   if(raw&&Array.isArray(raw.clients)&&raw.clients.length){
     const clients=raw.clients.filter(c=>c&&typeof c==='object').map(normalizeClient);
@@ -265,11 +295,16 @@ const partLabel=p=>p.part||p.material||'Part';
 const sizeTxt=p=>`${p.w}'${p.wi?p.wi+'"':''} × ${p.h}'${p.hi?p.hi+'"':''}${p.qty>1?' · Qty '+p.qty:''}`;
 let view='clients';
 let statusFilter='all';
+let clientQuery='';
 const STATUS={pending:'Pending',approved:'Approved',declined:'Declined'};
 const statusOf=c=>STATUS[c.status]?c.status:'pending';
 const statusBadge=c=>`<span class="statusbadge ${statusOf(c)}"><i></i>${STATUS[statusOf(c)]}</span>`;
 function setStatus(id,st){const c=DB.clients.find(x=>x.id===id);if(!c||!STATUS[st])return;c.status=st;save();render();toast(clientName(c)+' · '+STATUS[st]+' ✓')}
 function setFilter(f){statusFilter=f;render()}
+function setClientQuery(v){clientQuery=v;const el=$('#clientList');if(el)el.innerHTML=clientCardsHTML()}
+const clientSqft=c=>c.items.reduce((a,w)=>a+w.parts.reduce((x,p)=>x+sqft(p),0),0);
+const worksSummary=c=>c.items.length?[...new Set(c.items.map(w=>w.work))].join(', '):'No works yet';
+function openClient(id,dest){const c=DB.clients.find(x=>x.id===id);if(!c)return;DB.activeId=id;S=c;save();go(dest||'works')}
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
 function groups(){const m=new Map();S.items.forEach(w=>{if(!m.has(w.room))m.set(w.room,[]);m.get(w.room).push(w)});return[...m.entries()]}
 function go(v){view=v;render();window.scrollTo(0,0)}
@@ -281,30 +316,43 @@ function render(){
 }
 function clientBarHTML(){
   return `<button class="clientbar noprint" onclick="go('clients')"><span class="avatar">${esc(initial(S))}</span>
-  <span class="cinfo"><span class="clabel">Client</span><div class="cname">${esc(clientName(S))}</div>${S.phone?`<div class="cphone">${esc(S.phone)}</div>`:''}${statusBadge(S)}</span>
+  <span class="cinfo"><span class="clabel">Client</span><div class="cname">${esc(clientName(S))}</div>${(S.locality||S.phone)?`<div class="cphone">${esc([S.locality,S.phone].filter(Boolean).join(' · '))}</div>`:''}${statusBadge(S)}</span>
   <span class="change">Change ›</span></button>`;
+}
+function clientCardsHTML(){
+  const q=clientQuery.trim().toLowerCase();
+  const shown=DB.clients.filter(c=>(statusFilter==='all'||statusOf(c)===statusFilter)&&(!q||clientName(c).toLowerCase().includes(q)||(c.locality||'').toLowerCase().includes(q)||(c.phone||'').includes(q)));
+  if(!shown.length)return `<div class="empty">No clients found.<br>Try another name or locality.</div>`;
+  let h='';
+  for(const c of shown){
+    const active=c.id===S.id, parts=c.items.reduce((a,w)=>a+w.parts.length,0), st=statusOf(c);
+    h+=`<article class="qcard ${active?'active':''}">
+      <div class="qtop"><div><div class="qname">${esc(clientName(c))} ${statusBadge(c)}</div>
+      <div class="qmeta">${esc(c.locality||'Locality not added')} • ${parts} Part${parts!==1?'s':''} (${clientSqft(c).toFixed(1)} sq.ft)</div></div>
+      <div class="qamt">${money(clientTotal(c))}</div></div>
+      <div class="qworks"><p>${esc(worksSummary(c))}</p>
+      <select class="statusselect" aria-label="Quote status for ${esc(clientName(c))}" onchange="setStatus('${c.id}',this.value)">${Object.keys(STATUS).map(k=>`<option value="${k}" ${st===k?'selected':''}>${STATUS[k]}</option>`).join('')}</select></div>
+      <div class="qfoot"><button onclick="openClient('${c.id}','works')">▦ Edit Parts</button>
+      <button class="sheetbtn" onclick="openClient('${c.id}','sheet')">↗ Amount Sheet</button></div>
+    </article>
+    <div class="qsmall"><button onclick="startClientForm('${c.id}')">Edit client</button><button class="del" onclick="askDeleteClient('${c.id}')">Delete</button></div>`;
+  }
+  return h;
 }
 function clientsHTML(){
   const counts={all:DB.clients.length,pending:0,approved:0,declined:0};
   DB.clients.forEach(c=>counts[statusOf(c)]++);
-  const shown=statusFilter==='all'?DB.clients:DB.clients.filter(c=>statusOf(c)===statusFilter);
-  let h=`<h1>Clients</h1><p class="sub">See every quote status. Tap a client to open works.</p>
-  <button class="bigadd" onclick="startClientForm()">+ &nbsp;Add New Client</button>
-  <div class="filters">${[['all','All'],['pending','● Pending'],['approved','● Approved'],['declined','● Declined']].map(([f,l])=>`<button class="filter ${statusFilter===f?'on':''}" onclick="setFilter('${f}')">${l} <b>${counts[f]}</b></button>`).join('')}</div>`;
-  if(!shown.length)return h+`<div class="empty">No ${statusFilter} clients.</div>`;
-  for(const c of shown){
-    const active=c.id===S.id, parts=c.items.reduce((a,w)=>a+w.parts.length,0), st=statusOf(c);
-    h+=`<button class="clientcard ${st} ${active?'active':''}" onclick="switchClient('${c.id}')">
-      <span class="avatar">${esc(initial(c))}</span>
-      <span class="cinfo"><div class="cname">${esc(clientName(c))}</div>
-      <div class="cmeta">${c.phone?esc(c.phone)+'<br>':''}${c.items.length} work${c.items.length!==1?'s':''} · ${parts} part${parts!==1?'s':''}</div>
-      ${statusBadge(c)}${active?' <span class="badge">OPEN NOW</span>':''}</span>
-      <span class="ctotal">${money(clientTotal(c))}</span></button>
-    <div class="statusrow">${Object.keys(STATUS).map(k=>`<button class="statusbtn ${k} ${st===k?'on':''}" onclick="setStatus('${c.id}','${k}')">${STATUS[k]}</button>`).join('')}</div>
-    <div class="cardbtns"><button onclick="startClientForm('${c.id}')">Edit name / phone</button>
-    <button class="del" onclick="askDeleteClient('${c.id}')">Delete client</button></div>`;
-  }
-  return h;
+  const pipelineTotal=DB.clients.reduce((a,c)=>a+clientTotal(c),0);
+  return `<section class="pipeline"><div class="plabel">Active Quote Pipeline</div><div class="ptotal">${money(pipelineTotal)}</div>
+  <div class="pstats"><div><span>Pending</span><b>${counts.pending} Quote${counts.pending!==1?'s':''}</b></div>
+  <div><span>Approved</span><b>${counts.approved} Quote${counts.approved!==1?'s':''}</b></div>
+  <div><span>Declined</span><b>${counts.declined} Quote${counts.declined!==1?'s':''}</b></div></div></section>
+  <div class="searchwrap"><div class="searchbox"><span>⌕</span><input id="clientSearch" placeholder="Search client name or site locality" value="${esc(clientQuery)}" oninput="setClientQuery(this.value)"></div>
+  <button class="addclient" onclick="startClientForm()">+ Client</button></div>
+  <div class="filters">${[['all','All'],['pending','Pending'],['approved','Approved'],['declined','Declined']].map(([f,l])=>`<button class="filter ${statusFilter===f?'on':''}" onclick="setFilter('${f}')">${l}${f==='all'?' ('+counts.all+')':''}</button>`).join('')}</div>
+  <div id="clientList">${clientCardsHTML()}</div>
+  <button class="newmeasure" onclick="startAdd()">+ &nbsp;New Measurement</button>
+  <p class="sub" style="text-align:center;margin-top:10px">New measurement opens for ${esc(clientName(S))}. Tap Edit Parts to switch client.</p>`;
 }
 let editingClientId=null;
 function startClientForm(id){editingClientId=id||null;view='clientForm';render();window.scrollTo(0,0);
@@ -314,6 +362,8 @@ function clientFormHTML(){
   return `<h1>${c?'Edit Client':'New Client'}</h1><p class="sub">${c?'Change name or phone number.':'This client gets separate works and a separate sheet.'}</p>
   <label for="cfName">Client name</label>
   <input id="cfName" placeholder="e.g. Kumar Residence" value="${esc(c?c.name:'')}" autocomplete="name">
+  <label for="cfLocality">Site locality</label>
+  <input id="cfLocality" placeholder="e.g. Pollachi" value="${esc(c?c.locality||'':'')}" autocomplete="address-level2">
   <label for="cfPhone">Phone number (optional)</label>
   <input id="cfPhone" type="tel" inputmode="tel" placeholder="e.g. 98765 43210" value="${esc(c?c.phone:'')}" autocomplete="tel">
   <p class="qsub" style="margin:12px 0 0">With a phone number, the WhatsApp sheet goes directly to that number.</p>
@@ -322,11 +372,11 @@ function clientFormHTML(){
   <button class="ghost" onclick="go('clients')">Cancel</button>`;
 }
 function saveClientForm(){
-  const name=($('#cfName').value||'').trim(), phone=($('#cfPhone').value||'').trim();
+  const name=($('#cfName').value||'').trim(), locality=($('#cfLocality').value||'').trim(), phone=($('#cfPhone').value||'').trim();
   if(!name){$('#cfErr').textContent='Type the client name.';return}
   if(phone&&phone.replace(/\D/g,'').length<10){$('#cfErr').textContent='Check the phone number.';return}
-  if(editingClientId){const c=DB.clients.find(x=>x.id===editingClientId);if(c){c.name=name;c.phone=phone;c.sample=false}}
-  else{const c={id:uid('c'),name,phone,sample:false,status:'pending',items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
+  if(editingClientId){const c=DB.clients.find(x=>x.id===editingClientId);if(c){c.name=name;c.locality=locality;c.phone=phone;c.sample=false}}
+  else{const c={id:uid('c'),name,locality,phone,sample:false,status:'pending',items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
   save();toast(editingClientId?'Client saved ✓':'Client added ✓');editingClientId=null;go('works');
 }
 function switchClient(id){const c=DB.clients.find(x=>x.id===id);if(!c)return;
@@ -491,7 +541,7 @@ function askDelete(){showModal('Delete this part?','This part measurement will b
   if(w){w.parts=w.parts.filter(p=>p.id!==W.partId);if(!w.parts.length)S.items=S.items.filter(x=>x.id!==w.id)}
   save();closeWiz();toast('Deleted')})}
 function askClear(){showModal('Clear works for '+clientName(S)+'?',(S.sample?'Sample works will be removed. Other clients are not touched.':'All measurements for this client will be removed. Other clients are not touched.'),'Clear',()=>{
-  if(S.sample){S.name='';S.phone=''}S.sample=false;S.items=[];save();render();toast('Cleared')})}
+  if(S.sample){S.name='';S.phone='';S.locality=''}S.sample=false;S.items=[];save();render();toast('Cleared')})}
 function showModal(title,msg,btn,fn){$('#mbox').innerHTML=`<h3>${esc(title)}</h3><p>${esc(msg)}</p>
   <button class="danger" id="mYes">${esc(btn)}</button><button class="cancel" onclick="hideModal()">Cancel</button>`;
   $('#modal').classList.add('open');$('#mYes').onclick=()=>{hideModal();fn()}}
