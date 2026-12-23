@@ -62,7 +62,7 @@ h1{font-size:20px;margin:6px 0 3px}
 .pipeline:before{content:"";position:absolute;inset:auto -50px -90px auto;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(217,169,96,.34),transparent 68%)}
 .pipeline .plabel{position:relative;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:#d8bd91;font-weight:800}
 .pipeline .ptotal{position:relative;font-size:28px;font-weight:900;margin:4px 0 12px;letter-spacing:-.02em}
-.pstats{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.pstats div{min-width:0}.pstats b{white-space:nowrap}
+.pstats{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px}.pstats div{min-width:0}.pstats b{white-space:nowrap}
 .pstats div{border-top:1px solid rgba(246,232,210,.18);padding-top:8px}
 .pstats span{display:block;font-size:12px;color:#cdb596}.pstats b{font-size:14px}
 .searchwrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
@@ -82,7 +82,7 @@ h1{font-size:20px;margin:6px 0 3px}
 .qfoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--partline);margin-top:10px;padding-top:5px}
 .qfoot button{background:none;border:0;color:var(--txt);font-size:14px;font-weight:800;cursor:pointer;padding:6px 2px;text-align:left;white-space:nowrap}.qfoot .sheetbtn{text-align:right}
 .qfoot .sheetbtn{color:var(--gold)}
-.qfoot.three{grid-template-columns:1fr 1fr 1fr}.qfoot.three button{text-align:center}.qfoot.three button:first-child{text-align:left}.qfoot.three .sheetbtn{text-align:right}.qfoot .paybtn{color:var(--ok)}
+.qfoot.three{grid-template-columns:1fr 1fr}.qfoot.three button{text-align:center}.qfoot.three button:first-child{text-align:left}.qfoot.three .sheetbtn{text-align:right}.qfoot .paybtn{color:var(--ok)}
 .payline{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13px;font-weight:700;color:var(--gold);background:var(--goldsoft);border:1px solid var(--sampleline);border-radius:10px;padding:7px 10px;line-height:1.4}
 .payline i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
 .payline.done{color:var(--ok);background:var(--tickbg);border-color:var(--ok)}
@@ -117,7 +117,7 @@ h1{font-size:20px;margin:6px 0 3px}
 .filter{min-width:0;height:36px;overflow:hidden;text-overflow:ellipsis;background:var(--card);border:1.5px solid var(--line);color:var(--mut);border-radius:999px;padding:8px 4px;font-size:12.5px;white-space:nowrap;font-weight:800;cursor:pointer}
 .filter.on{border-color:var(--gold);background:var(--goldsoft);color:var(--goldtxt)}
 .filter b{color:inherit}
-.statusrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:-2px 0 11px}
+.statusrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:-2px 0 11px}
 .statusbtn{background:var(--card);border:1.5px solid var(--line);color:var(--mut);border-radius:11px;padding:9px 4px;font-size:13px;font-weight:800;cursor:pointer}
 .statusbtn.pending.on{border-color:var(--gold);background:var(--goldsoft);color:var(--gold)}
 .statusbtn.approved.on{border-color:var(--ok);background:var(--tickbg);color:var(--ok)}
@@ -140,6 +140,32 @@ h1{font-size:20px;margin:6px 0 3px}
 .partrow .tap{color:var(--mut);font-size:11.5px;text-align:right;margin-top:3px}
 .addpart{width:100%;margin-top:10px;background:none;border:1.5px dashed var(--sampleline);color:var(--sampletxt);border-radius:12px;padding:11px;font-size:14.5px;font-weight:800;cursor:pointer}
 .addpart:active{background:var(--goldsoft)}
+/* all-clients payments tab */
+.payhero{position:relative;overflow:hidden;background:linear-gradient(135deg,#3a2417,#1d130c 62%,#2c1c10);border:1px solid #5a3d24;border-radius:17px;padding:15px 15px 13px;color:#f6e8d2;box-shadow:var(--shadow);margin-bottom:12px}
+.payhero:before{content:"";position:absolute;inset:0;background:radial-gradient(420px 180px at 90% -20%,rgba(217,169,96,.35),transparent 60%)}
+.payhero>*{position:relative}.payhero .plabel{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d9b96a;font-weight:900}
+.payhero .ptotal{font-size:28px;font-weight:900;margin:3px 0 2px}.payhero .psub{font-size:13px;color:#cdb596}
+.payhero .pmoney{margin-top:10px}
+.payfilters{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:10px 0 2px}
+.allpaycard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:12px 13px;margin:8px 0}
+.allpaycard.pendingbal{border-left:5px solid var(--gold)}.allpaycard.fullypaid{border-left:5px solid var(--ok)}
+.aphead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start}
+.apname{font-size:16px;font-weight:900;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apmeta{color:var(--mut);font-size:13px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.apbal{text-align:right}.apbal span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:900}
+.apbal b{display:block;font-size:17px;color:var(--gold);white-space:nowrap;margin-top:2px}.allpaycard.fullypaid .apbal b{color:var(--ok)}
+.apnums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:11px 0 8px}
+.apnums div{min-width:0}.apnums span{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:800}
+.apnums b{display:block;font-size:14.5px;white-space:nowrap;margin-top:2px}.apnums .rec b{color:var(--ok)}.apnums .pen b{color:var(--gold)}
+.apbar{height:6px;background:var(--card2);border-radius:99px;overflow:hidden}.apbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#a8d98a);border-radius:99px}
+.aplast{color:var(--mut);font-size:12.5px;margin-top:7px}
+.apfoot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;border-top:1px solid var(--partline);padding-top:10px}
+.apfoot button{height:40px;border-radius:11px;border:1.5px solid var(--line);background:var(--card2);color:var(--txt);font-size:13.5px;font-weight:900;cursor:pointer}
+.apfoot .addpay{background:linear-gradient(135deg,#f0d49a,var(--gold) 55%,var(--gold2));border:0;color:#171207}
+.recentpay{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:11px 13px;margin:8px 0;cursor:pointer}
+.recentpay h4{margin:0 0 2px;font-size:14.5px}.recentpay p{margin:0;color:var(--mut);font-size:13px}
+.recentpay b{color:var(--ok);white-space:nowrap;font-size:15px}
+@media(max-width:380px){.apnums b{font-size:13.5px}.apbal b{font-size:15.5px}.payhero .ptotal{font-size:25px}}
 /* bottom nav */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--navbg);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom));z-index:20}
 .navin{max-width:592px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:7px}
@@ -258,7 +284,7 @@ input:focus{border-color:var(--gold)}
 
 <nav class="noprint"><div class="navin">
   <button class="navbtn" id="navHome" onclick="go('clients')">Home</button>
-  <button class="navbtn" id="navWorks" onclick="go('works')">Works</button>
+  <button class="navbtn" id="navPayments" onclick="go('allPayments')">Payments</button>
   <button class="navbtn" id="navSheet" onclick="go('sheet')">Client Sheet</button>
 </div></nav>
 
@@ -378,10 +404,10 @@ function groups(){const m=new Map();S.items.forEach(w=>{if(!m.has(w.room))m.set(
 function go(v){view=v;render();window.scrollTo(0,0)}
 function render(){
   $('#headTotal').textContent=money(payable());
-  $('#navHome').className='navbtn'+((view==='clients'||view==='clientForm')?' on':'');
-  $('#navWorks').className='navbtn'+(view==='works'?' on':'');
-  $('#navSheet').className='navbtn'+((view==='sheet'||view==='payments')?' on':'');
-  $('#main').innerHTML=view==='works'?worksHTML():view==='sheet'?sheetHTML():view==='payments'?paymentsHTML():view==='clients'?clientsHTML():clientFormHTML();
+  $('#navHome').className='navbtn'+((view==='clients'||view==='clientForm'||view==='works')?' on':'');
+  $('#navPayments').className='navbtn'+((view==='allPayments'||view==='payments')?' on':'');
+  $('#navSheet').className='navbtn'+(view==='sheet'?' on':'');
+  $('#main').innerHTML=view==='works'?worksHTML():view==='sheet'?sheetHTML():view==='payments'?paymentsHTML():view==='allPayments'?allPaymentsHTML():view==='clients'?clientsHTML():clientFormHTML();
 }
 function clientBarHTML(){
   return `<button class="clientbar noprint" onclick="go('clients')"><span class="avatar">${esc(initial(S))}</span>
@@ -534,6 +560,56 @@ function setDiscountPct(pct){
   document.querySelectorAll('.discchips button').forEach(b=>b.classList.toggle('on',+b.dataset.pct===pct));
 }
 let editingPaymentId=null;
+let payFilter='all';
+let payQuery='';
+function setPayFilter(f){payFilter=f;render()}
+function setPayQuery(v){payQuery=v;const el=$('#allPayList');if(el)el.innerHTML=allPayCardsHTML()}
+function allPayCardsHTML(){
+  const q=payQuery.trim().toLowerCase();
+  const rows=DB.clients.map(c=>({c,total:clientTotal(c),paid:clientPaid(c),bal:clientBalance(c)}))
+    .filter(r=>(payFilter==='all'||(payFilter==='pending'&&r.bal>0)||(payFilter==='paid'&&r.total>0&&r.bal===0))
+      &&(!q||clientName(r.c).toLowerCase().includes(q)||(r.c.locality||'').toLowerCase().includes(q)||(r.c.phone||'').includes(q)))
+    .sort((a,b)=>(b.bal-a.bal)||(b.total-a.total)||clientName(a.c).localeCompare(clientName(b.c)));
+  if(!rows.length)return `<div class="empty">No clients here.<br>${payFilter==='pending'?'Nothing is pending. Nice ✓':payFilter==='paid'?'No fully paid client yet.':'Try another name or locality.'}</div>`;
+  return rows.map(({c,total,paid,bal})=>{
+    const pct=total>0?Math.min(100,Math.round(paid/total*100)):0;
+    const last=sortedPayments(c).slice(-1)[0];
+    const done=total>0&&bal===0;
+    return `<article class="allpaycard ${done?'fullypaid':bal>0?'pendingbal':''}">
+      <div class="aphead"><div style="min-width:0"><div class="apname">${esc(clientName(c))}</div>
+      <div class="apmeta">${esc(c.locality||'Locality not added')} · ${STATUS[statusOf(c)]}</div></div>
+      <div class="apbal"><span>${done?'Fully paid':bal>0?'Balance pending':'No amount yet'}</span><b>${done?'✓':money(bal)}</b></div></div>
+      <div class="apnums"><div><span>Total</span><b>${money(total)}</b></div>
+      <div class="rec"><span>Received</span><b>${money(paid)}</b></div>
+      <div class="pen"><span>Pending</span><b>${money(bal)}</b></div></div>
+      <div class="apbar" aria-label="${pct}% received"><i style="width:${pct}%"></i></div>
+      <div class="aplast">${last?`Last received ${money(last.amount)} · ${fmtDate(last.date)}${last.note?' · '+esc(last.note):''} · ${pct}% received`:'No payment received yet'}</div>
+      <div class="apfoot"><button class="addpay" onclick="openClient('${c.id}','payments')">${done?'View Payments':'＋ Add Payment'}</button>
+      <button onclick="openClient('${c.id}','sheet')">↗ Amount Sheet</button></div>
+    </article>`}).join('');
+}
+function recentPaymentsHTML(){
+  const rows=DB.clients.flatMap(c=>(c.payments||[]).map(x=>({c,x})))
+    .sort((a,b)=>(b.x.date||'').localeCompare(a.x.date||'')).slice(0,8);
+  if(!rows.length)return '';
+  return `<h1 style="font-size:17px;margin-top:18px">Recent payments</h1>`+rows.map(({c,x})=>
+    `<button class="recentpay" onclick="openClient('${c.id}','payments')"><span><h4>${esc(clientName(c))}</h4><p>${fmtDate(x.date)}${x.note?' · '+esc(x.note):''}</p></span><b>+ ${money(x.amount)}</b></button>`).join('');
+}
+function allPaymentsHTML(){
+  const totalAll=DB.clients.reduce((a,c)=>a+clientTotal(c),0);
+  const received=DB.clients.reduce((a,c)=>a+clientPaid(c),0);
+  const pending=DB.clients.reduce((a,c)=>a+clientBalance(c),0);
+  const pendingClients=DB.clients.filter(c=>clientBalance(c)>0).length;
+  const paidClients=DB.clients.filter(c=>clientTotal(c)>0&&clientBalance(c)===0).length;
+  return `<h1>Payments</h1><p class="sub">Every client in one place — received, balance pending, fully paid.</p>
+  <section class="payhero"><div class="plabel">Balance Pending · All Clients</div><div class="ptotal">${money(pending)}</div>
+  <div class="psub">${pendingClients} client${pendingClients!==1?'s':''} still to pay · ${paidClients} fully paid</div>
+  <div class="pmoney"><div><span>Received so far</span><b>${money(received)}</b></div><div class="bal"><span>Total quotes</span><b>${money(totalAll)}</b></div></div></section>
+  <div class="searchbox" style="height:46px"><span>⌕</span><input id="paySearch" placeholder="Search client" value="${esc(payQuery)}" oninput="setPayQuery(this.value)"></div>
+  <div class="payfilters">${[['all','All ('+DB.clients.length+')'],['pending','Pending ('+pendingClients+')'],['paid','Fully Paid ('+paidClients+')']].map(([f,l])=>`<button class="filter ${payFilter===f?'on':''}" onclick="setPayFilter('${f}')">${l}</button>`).join('')}</div>
+  <div id="allPayList">${allPayCardsHTML()}</div>
+  ${recentPaymentsHTML()}`;
+}
 function paymentsHTML(){
   const today=new Date().toISOString().slice(0,10);
   const ed=editingPaymentId?(S.payments||[]).find(x=>x.id===editingPaymentId):null;
