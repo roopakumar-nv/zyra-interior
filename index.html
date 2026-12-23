@@ -82,6 +82,30 @@ h1{font-size:20px;margin:6px 0 3px}
 .qfoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid var(--partline);margin-top:10px;padding-top:5px}
 .qfoot button{background:none;border:0;color:var(--txt);font-size:14px;font-weight:800;cursor:pointer;padding:6px 2px;text-align:left;white-space:nowrap}.qfoot .sheetbtn{text-align:right}
 .qfoot .sheetbtn{color:var(--gold)}
+.qfoot.three{grid-template-columns:1fr 1fr 1fr}.qfoot.three button{text-align:center}.qfoot.three button:first-child{text-align:left}.qfoot.three .sheetbtn{text-align:right}.qfoot .paybtn{color:var(--ok)}
+.payline{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13px;font-weight:700;color:var(--gold);background:var(--goldsoft);border:1px solid var(--sampleline);border-radius:10px;padding:7px 10px;line-height:1.4}
+.payline i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.payline.done{color:var(--ok);background:var(--tickbg);border-color:var(--ok)}
+.payline span{min-width:0}.payline b{margin-left:auto;white-space:nowrap}
+.pmoney{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:11px;border-top:1px solid rgba(246,232,210,.18);padding-top:9px}
+.pmoney span{display:block;font-size:12px;color:#cdb596}.pmoney b{font-size:14.5px;white-space:nowrap}.pmoney .bal b{color:#f0d49a}
+.paysummary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.paysummary div{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 10px;min-width:0}
+.paysummary span{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:800}
+.paysummary b{display:block;font-size:16.5px;margin-top:4px;white-space:nowrap}
+.paysummary .paid b{color:var(--ok)}.paysummary .bal{border-color:var(--sampleline);background:var(--goldsoft)}.paysummary .bal b{color:var(--gold)}
+.payform{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:4px 14px 14px;margin:12px 0}
+.payform h2{font-size:16px;margin:14px 0 2px}.paygrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.paygrid>div{min-width:0}
+.payrow{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 13px;margin:8px 0}
+.payrow h4{margin:0 0 2px;font-size:14.5px}.payrow p{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+.payrow .pamt2{font-size:15.5px;font-weight:900;color:var(--ok);white-space:nowrap;text-align:right}
+.payrow .pacts{display:flex;gap:4px;justify-content:flex-end;margin-top:4px}
+.payrow .pacts button{background:none;border:0;color:var(--mut);font-size:12.5px;font-weight:800;cursor:pointer;padding:4px 5px;text-decoration:underline}
+.payrow .pacts .pdel{color:var(--red)}
+.sline.paidline{color:#2e7d4f}.sline.paidline b{color:#2e7d4f}
+.sline.paydetail{font-size:12.5px;color:#8a7a63;padding:1px 0 1px 14px}
+.stotal.settled span:last-child{color:#2e7d4f}
+@media(max-width:380px){.paysummary b{font-size:14.5px}.qfoot.three button{font-size:13px}}
 .newmeasure{width:100%;margin:14px 0 4px;border:0;border-radius:15px;padding:15px;font-size:16px;font-weight:900;color:#f6e8d2;background:linear-gradient(135deg,#4a2d1b,#24170f);border:1px solid #6a4a2d;cursor:pointer;box-shadow:0 14px 30px rgba(0,0,0,.22)}
 :root[data-theme="light"] .newmeasure{color:#fff7e8}
 @media(max-width:380px){.pipeline .ptotal{font-size:25px}.qamt{font-size:15.5px}.qworks{grid-template-columns:minmax(0,1fr) 122px}.statusselect{width:122px}.qcard{padding:12px}.addclient{padding:10px 10px}}
@@ -286,10 +310,13 @@ function normalizeItems(items){
   }
   return out.filter(w=>w.parts.length);
 }
-function normalizeClient(c){
-  const st=['pending','approved','declined'].includes(c.status)?c.status:'pending';return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),locality:String(c.locality||(c.sample?'Pollachi':'')),sample:!!c.sample,status:st,discount:Math.max(0,+c.discount||0),items:normalizeItems(c.items)};
+function normalizePayments(list){
+  return (Array.isArray(list)?list:[]).filter(x=>x&&typeof x==='object'&&(+x.amount)>0).map(x=>({id:x.id||uid('pay'),amount:Math.round((+x.amount)*100)/100,date:/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')?x.date:'',note:String(x.note||'').slice(0,80)}));
 }
-function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',locality:'Pollachi',sample:true,status:'pending',discount:0,items:sampleItems()};return{clients:[c],activeId:c.id}}
+function normalizeClient(c){
+  const st=['pending','approved','declined'].includes(c.status)?c.status:'pending';return{id:c.id||uid('c'),name:String(c.name??c.client??''),phone:String(c.phone||''),locality:String(c.locality||(c.sample?'Pollachi':'')),sample:!!c.sample,status:st,discount:Math.max(0,+c.discount||0),payments:normalizePayments(c.payments),items:normalizeItems(c.items)};
+}
+function sampleDB(){const c={id:'sample-client',name:'Sample Client',phone:'',locality:'Pollachi',sample:true,status:'pending',discount:0,payments:[{id:'sample-pay1',amount:20000,date:new Date().toISOString().slice(0,10),note:'Advance'}],items:sampleItems()};return{clients:[c],activeId:c.id}}
 function normalizeDB(raw){
   if(raw&&Array.isArray(raw.clients)&&raw.clients.length){
     const clients=raw.clients.filter(c=>c&&typeof c==='object').map(normalizeClient);
@@ -323,6 +350,12 @@ const workSqft=w=>w.parts.reduce((a,p)=>a+sqft(p),0);
 const roomSqft=ws=>ws.reduce((a,w)=>a+workSqft(w),0);
 const fmtSq=n=>n.toFixed(1)+' sq.ft';
 const payable=()=>clientTotal(S);
+const clientPaid=c=>(c.payments||[]).reduce((a,x)=>a+(+x.amount||0),0);
+const clientBalance=c=>Math.max(0,clientTotal(c)-clientPaid(c));
+const paidTotal=()=>clientPaid(S);
+const balanceTotal=()=>clientBalance(S);
+const fmtDate=d=>{if(!d)return'No date';const x=new Date(d+'T00:00:00');return isNaN(x)?d:x.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
+const sortedPayments=c=>[...(c.payments||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
 const courtesyAmt=()=>clientDiscount(S);
 const clientName=c=>(c.name||'').trim()||'New Client';
 const initial=c=>clientName(c).trim().charAt(0).toUpperCase()||'C';
@@ -347,8 +380,8 @@ function render(){
   $('#headTotal').textContent=money(payable());
   $('#navHome').className='navbtn'+((view==='clients'||view==='clientForm')?' on':'');
   $('#navWorks').className='navbtn'+(view==='works'?' on':'');
-  $('#navSheet').className='navbtn'+(view==='sheet'?' on':'');
-  $('#main').innerHTML=view==='works'?worksHTML():view==='sheet'?sheetHTML():view==='clients'?clientsHTML():clientFormHTML();
+  $('#navSheet').className='navbtn'+((view==='sheet'||view==='payments')?' on':'');
+  $('#main').innerHTML=view==='works'?worksHTML():view==='sheet'?sheetHTML():view==='payments'?paymentsHTML():view==='clients'?clientsHTML():clientFormHTML();
 }
 function clientBarHTML(){
   return `<button class="clientbar noprint" onclick="go('clients')"><span class="avatar">${esc(initial(S))}</span>
@@ -369,7 +402,11 @@ function clientCardsHTML(){
       <div class="qmeta">${esc(c.locality||'Locality not added')} • <span class="nowrap">${parts} Part${parts!==1?'s':''} (${clientSqft(c).toFixed(1)} sq.ft)</span></div>
       <div class="qworks"><p title="${esc(worksSummary(c))}">${esc(worksSummary(c))}</p>
       <select class="statusselect" aria-label="Quote status for ${esc(clientName(c))}" onchange="setStatus('${c.id}',this.value)">${Object.keys(STATUS).map(k=>`<option value="${k}" ${st===k?'selected':''}>${STATUS[k]}</option>`).join('')}</select></div>
-      <div class="qfoot"><button onclick="openClient('${c.id}','works')">▦ Edit Parts</button>
+      ${clientTotal(c)>0?(clientBalance(c)>0
+        ?`<div class="payline"><i></i><span>${clientPaid(c)>0?'Paid '+money(clientPaid(c))+' · ':''}Balance pending</span><b>${money(clientBalance(c))}</b></div>`
+        :`<div class="payline done"><i></i><span>Fully paid · Received ${money(clientPaid(c))}</span><b>✓</b></div>`):''}
+      <div class="qfoot three"><button onclick="openClient('${c.id}','works')">▦ Edit Parts</button>
+      <button class="paybtn" onclick="openClient('${c.id}','payments')">₹ Payments</button>
       <button class="sheetbtn" onclick="openClient('${c.id}','sheet')">↗ Amount Sheet</button></div>
     </article>`;
   }
@@ -379,10 +416,13 @@ function clientsHTML(){
   const counts={all:DB.clients.length,pending:0,approved:0,declined:0};
   DB.clients.forEach(c=>counts[statusOf(c)]++);
   const pipelineTotal=DB.clients.reduce((a,c)=>a+clientTotal(c),0);
+  const receivedTotal=DB.clients.reduce((a,c)=>a+clientPaid(c),0);
+  const pendingTotal=DB.clients.reduce((a,c)=>a+clientBalance(c),0);
   return `<section class="pipeline"><div class="plabel">Active Quote Pipeline</div><div class="ptotal">${money(pipelineTotal)}</div>
   <div class="pstats"><div><span>Pending</span><b>${counts.pending} Quote${counts.pending!==1?'s':''}</b></div>
   <div><span>Approved</span><b>${counts.approved} Quote${counts.approved!==1?'s':''}</b></div>
-  <div><span>Declined</span><b>${counts.declined} Quote${counts.declined!==1?'s':''}</b></div></div></section>
+  <div><span>Declined</span><b>${counts.declined} Quote${counts.declined!==1?'s':''}</b></div></div>
+  <div class="pmoney"><div><span>Received so far</span><b>${money(receivedTotal)}</b></div><div class="bal"><span>Balance pending</span><b>${money(pendingTotal)}</b></div></div></section>
   <div class="searchwrap"><div class="searchbox"><span>⌕</span><input id="clientSearch" placeholder="Search client" value="${esc(clientQuery)}" oninput="setClientQuery(this.value)"></div>
   <button class="addclient" onclick="startClientForm()">+ Client</button></div>
   <div class="filters">${[['all','All'],['pending','Pending'],['approved','Approved'],['declined','Declined']].map(([f,l])=>`<button class="filter ${statusFilter===f?'on':''}" onclick="setFilter('${f}')">${l}${f==='all'?' ('+counts.all+')':''}</button>`).join('')}</div>
@@ -412,7 +452,7 @@ function saveClientForm(){
   if(!name){$('#cfErr').textContent='Type the client name.';return}
   if(phone&&phone.replace(/\D/g,'').length<10){$('#cfErr').textContent='Check the phone number.';return}
   if(editingClientId){const c=DB.clients.find(x=>x.id===editingClientId);if(c){c.name=name;c.locality=locality;c.phone=phone;c.sample=false}}
-  else{const c={id:uid('c'),name,locality,phone,sample:false,status:'pending',discount:0,items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
+  else{const c={id:uid('c'),name,locality,phone,sample:false,status:'pending',discount:0,payments:[],items:[]};DB.clients.push(c);DB.activeId=c.id;S=c}
   const wasEdit=!!editingClientId;save();toast(wasEdit?'Client saved ✓':'Client added ✓');editingClientId=null;
   if(measureAfterClient&&!wasEdit){measureAfterClient=false;startAdd()}else{measureAfterClient=false;go('works')}
 }
@@ -463,10 +503,21 @@ function worksHTML(){
   return h;
 }
 function summaryHTML(){
-  const sub=total(),cut=courtesyAmt();
-  return `<div class="sline"><span>Subtotal</span><b>${money(sub)}</b></div>
-  ${cut>0?`<div class="sline courtesy"><span>✦ With our compliments<small>A little something from us, with thanks for trusting us.</small></span><b>− ${money(cut)}</b></div>`:''}
-  <div class="stotal"><span>Total to pay<small>${fmtSq(clientSqft(S))} in all</small></span><span>${money(payable())}</span></div>`;
+  const sub=total(),cut=courtesyAmt(),paid=paidTotal(),bal=balanceTotal();
+  let h=`<div class="sline"><span>Subtotal</span><b>${money(sub)}</b></div>
+  ${cut>0?`<div class="sline courtesy"><span>✦ With our compliments<small>A little something from us, with thanks for trusting us.</small></span><b>− ${money(cut)}</b></div>`:''}`;
+  if(paid>0){
+    h+=`<div class="sline"><span>Total amount<small style="display:block;color:#8a7a63;font-size:12px;margin-top:2px">${fmtSq(clientSqft(S))} in all</small></span><b>${money(payable())}</b></div>
+    <div class="sline paidline"><span>✓ Received with thanks</span><b>− ${money(paid)}</b></div>`;
+    for(const x of sortedPayments(S))
+      h+=`<div class="sline paydetail"><span>${fmtDate(x.date)}${x.note?' · '+esc(x.note):''}</span><b style="color:#2e7d4f">${money(x.amount)}</b></div>`;
+    h+=bal>0
+      ?`<div class="stotal"><span>Balance remaining</span><span>${money(bal)}</span></div>`
+      :`<div class="stotal settled"><span>Fully paid ✓<small>Thank you — nothing more to pay.</small></span><span>${money(0)}</span></div>`;
+  }else{
+    h+=`<div class="stotal"><span>Total to pay<small>${fmtSq(clientSqft(S))} in all</small></span><span>${money(payable())}</span></div>`;
+  }
+  return h;
 }
 function setDiscount(v){
   let n=parseFloat(v);if(isNaN(n)||n<0)n=0;
@@ -482,6 +533,52 @@ function setDiscountPct(pct){
   setDiscount(v);
   document.querySelectorAll('.discchips button').forEach(b=>b.classList.toggle('on',+b.dataset.pct===pct));
 }
+let editingPaymentId=null;
+function paymentsHTML(){
+  const today=new Date().toISOString().slice(0,10);
+  const ed=editingPaymentId?(S.payments||[]).find(x=>x.id===editingPaymentId):null;
+  const list=sortedPayments(S).slice().reverse();
+  let h=`<h1>Payments</h1>${clientBarHTML()}<p class="sub">Part-by-part amount received from ${esc(clientName(S))}. Every payment stays recorded here.</p>
+  <div class="paysummary">
+    <div><span>Total amount</span><b>${money(payable())}</b></div>
+    <div class="paid"><span>Received</span><b>${money(paidTotal())}</b></div>
+    <div class="bal"><span>Balance pending</span><b>${money(balanceTotal())}</b></div>
+  </div>
+  ${payable()>0&&balanceTotal()===0&&paidTotal()>0?`<div class="payline done" style="margin:0 0 4px"><i></i><span>Fully paid — nothing pending for this client.</span><b>✓</b></div>`:''}
+  <div class="payform"><h2>${ed?'Edit payment':'Add payment received'}</h2>
+    <div class="paygrid">
+      <div><label for="payAmt">Amount received ₹</label><input id="payAmt" type="number" inputmode="decimal" min="0" placeholder="e.g. 10000" value="${ed?esc(ed.amount):''}"></div>
+      <div><label for="payDate">Date received</label><input id="payDate" type="date" value="${ed?esc(ed.date||today):today}"></div>
+    </div>
+    <label for="payNote">Note (optional)</label>
+    <input id="payNote" placeholder="e.g. Advance / UPI / Cash / Second part" value="${ed?esc(ed.note||''):''}">
+    <p class="err" id="payErr"></p>
+    <button class="next" onclick="savePayment()">${ed?'Save Changes ✓':'Add Payment ✓'}</button>
+    ${ed?`<button class="ghost" onclick="editingPaymentId=null;render()">Cancel edit</button>`:''}
+  </div>
+  <h1 style="font-size:17px;margin-top:18px">Payment history</h1>`;
+  if(!list.length)h+=`<div class="empty">No payments recorded yet.<br>When ${esc(clientName(S))} pays a part, add it above.</div>`;
+  for(const x of list)
+    h+=`<div class="payrow"><div><h4>${esc(x.note||'Payment received')}</h4><p>${fmtDate(x.date)}</p></div>
+    <div><div class="pamt2">${money(x.amount)}</div>
+    <div class="pacts"><button onclick="editPayment('${x.id}')">Edit</button><button class="pdel" onclick="askDeletePayment('${x.id}')">Delete</button></div></div></div>`;
+  h+=`<button class="ghost" onclick="go('sheet')">View Client Sheet →</button>`;
+  return h;
+}
+function savePayment(){
+  const amt=parseFloat(($('#payAmt')||{}).value), date=($('#payDate')||{}).value||'', note=(($('#payNote')||{}).value||'').trim().slice(0,80);
+  const err=m=>{const e=$('#payErr');if(e)e.textContent=m};
+  if(!(amt>0))return err('Enter the amount received.');
+  if(!date)return err('Pick the date received.');
+  if(!Array.isArray(S.payments))S.payments=[];
+  if(editingPaymentId){const x=S.payments.find(p=>p.id===editingPaymentId);if(x){x.amount=Math.round(amt*100)/100;x.date=date;x.note=note}editingPaymentId=null;toast('Payment updated ✓')}
+  else{S.payments.push({id:uid('pay'),amount:Math.round(amt*100)/100,date,note});toast('Payment recorded ✓')}
+  S.sample=false;save();render();
+}
+function editPayment(id){editingPaymentId=id;render();window.scrollTo(0,0);const a=$('#payAmt');if(a)a.focus()}
+function askDeletePayment(id){const x=(S.payments||[]).find(p=>p.id===id);if(!x)return;
+  showModal('Delete this payment?',money(x.amount)+' · '+fmtDate(x.date)+(x.note?' · '+x.note:'')+' will be removed from the record.','Delete Payment',()=>{
+    S.payments=S.payments.filter(p=>p.id!==id);if(editingPaymentId===id)editingPaymentId=null;save();render();toast('Payment deleted')})}
 function sheetHTML(){
   const date=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
   let rows='',ri=0;
@@ -503,7 +600,8 @@ function sheetHTML(){
   <label for="discInput">Discount ₹ (optional, only you see this)</label>
   <div class="discrow"><div><input id="discInput" type="number" inputmode="decimal" min="0" placeholder="0" value="${S.discount?esc(S.discount):''}" oninput="setDiscount(this.value)"></div>
   <div class="discchips"><button data-pct="5" onclick="setDiscountPct(5)">5%</button><button data-pct="10" onclick="setDiscountPct(10)">10%</button></div></div>
-  <p class="qsub" style="margin:8px 0 0">On the sheet it appears softly as “With our compliments”.</p></div>
+  <p class="qsub" style="margin:8px 0 0">On the sheet it appears softly as “With our compliments”.</p>
+  <button class="ghost" style="margin-top:12px" onclick="go('payments')">₹ Payments — Received ${money(paidTotal())} · Balance ${money(balanceTotal())}</button></div>
   <div class="sheet" id="sheetBox">
     <div class="slogo">ZYRA</div><div class="ssub">INTERIOR</div>
     <p class="stag">Your home, measured with care.</p>
@@ -532,6 +630,13 @@ function sheetText(){
   }
   t+=`\nSubtotal: ${money(total())}\n`;
   if(courtesyAmt()>0)t+=`✦ With our compliments: − ${money(courtesyAmt())}\n  A little something from us, with thanks for trusting us.\n`;
+  if(paidTotal()>0){
+    t+=`Total amount: ${money(payable())} (${fmtSq(clientSqft(S))} in all)\n`;
+    t+=`✓ Received with thanks: − ${money(paidTotal())}\n`;
+    for(const x of sortedPayments(S))t+=`    ${fmtDate(x.date)}${x.note?' · '+x.note:''} — ${money(x.amount)}\n`;
+    t+=balanceTotal()>0?`Balance remaining: ${money(balanceTotal())}\n`:`Fully paid ✓ — thank you, nothing more to pay.\n`;
+    return t+`\nThank you for choosing us.`;
+  }
   return t+`Total to pay: ${money(payable())} (${fmtSq(clientSqft(S))} in all)\n\nThank you for choosing us.`;
 }
 function shareWA(){if(!S.items.length)return toast('Add a work first');
@@ -655,7 +760,7 @@ function askDelete(){showModal('Delete this part?','This part measurement will b
   if(w){w.parts=w.parts.filter(p=>p.id!==W.partId);if(!w.parts.length)S.items=S.items.filter(x=>x.id!==w.id)}
   save();closeWiz();toast('Deleted')})}
 function askClear(){showModal('Clear works for '+clientName(S)+'?',(S.sample?'Sample works will be removed. Other clients are not touched.':'All measurements for this client will be removed. Other clients are not touched.'),'Clear',()=>{
-  if(S.sample){S.name='';S.phone='';S.locality=''}S.sample=false;S.items=[];save();render();toast('Cleared')})}
+  if(S.sample){S.name='';S.phone='';S.locality='';S.payments=[];S.discount=0}S.sample=false;S.items=[];save();render();toast('Cleared')})}
 function showModal(title,msg,btn,fn){$('#mbox').innerHTML=`<h3>${esc(title)}</h3><p>${esc(msg)}</p>
   <button class="danger" id="mYes">${esc(btn)}</button><button class="cancel" onclick="hideModal()">Cancel</button>`;
   $('#modal').classList.add('open');$('#mYes').onclick=()=>{hideModal();fn()}}
