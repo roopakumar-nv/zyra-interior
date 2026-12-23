@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ZYRA Interior — Measurement & Estimate</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#07070b"><link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{margin:0;overflow-x:hidden}body{font-family:Inter,system-ui,sans-serif;background:#07070b;color:#f4f1ea}
+:root{--gold:#e8c37a;--violet:#9b7bff;--teal:#3fd6c5;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.11);--mut:#a8a29a}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(700px 420px at 12% -5%,rgba(232,195,122,.20),transparent 60%),radial-gradient(760px 500px at 92% 8%,rgba(155,123,255,.22),transparent 60%),radial-gradient(700px 520px at 55% 105%,rgba(63,214,197,.14),transparent 60%);pointer-events:none}
+a{color:inherit}button,input,select,textarea{font:inherit}
+.wrap{position:relative;display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:26px 18px;border-right:1px solid var(--line);background:rgba(10,10,15,.72);backdrop-filter:blur(16px)}
+.logo{font-family:Sora;font-size:30px;font-weight:800;letter-spacing:.24em}.logo small{display:block;font-size:9px;letter-spacing:.28em;color:var(--gold);margin-top:5px}
+.nav{margin-top:34px;display:grid;gap:7px}.nav button{text-align:left;padding:12px 14px;border:1px solid transparent;border-radius:14px;background:transparent;color:#d8d2c8;cursor:pointer;font-weight:600}
+.nav button.on{background:linear-gradient(120deg,rgba(232,195,122,.16),rgba(155,123,255,.16),rgba(63,214,197,.12));border-color:var(--line);color:#fff}
+.main{min-width:0;padding:26px clamp(16px,3.4vw,42px) 96px;max-width:1240px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+h1{font-family:Sora;font-size:clamp(28px,4.6vw,48px);line-height:1.05;margin:8px 0}h2{font-family:Sora;margin:0 0 8px}h3{margin:0 0 6px}
+.eyebrow{color:var(--teal);letter-spacing:.24em;font-size:11px;font-weight:800}.mut{color:var(--mut)}.small{font-size:13px}
+.roles{display:flex;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:4px;gap:3px}
+.roles button{border:0;background:transparent;color:#cfc9bd;padding:9px 15px;border-radius:999px;cursor:pointer;font-weight:700}
+.roles button.on{background:#f4f1ea;color:#111}
+.hero{margin:22px 0;padding:clamp(20px,3.5vw,36px);border:1px solid var(--line);border-radius:26px;background:linear-gradient(125deg,rgba(232,195,122,.15),rgba(155,123,255,.13) 52%,rgba(63,214,197,.11))}
+.hero p{max-width:720px;color:#ddd6ca;line-height:1.6}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;backdrop-filter:blur(12px)}
+.stat b{font-family:Sora;font-size:clamp(24px,3vw,34px);display:block}.stat span{color:var(--mut);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.btn{border:0;border-radius:999px;padding:11px 18px;background:#f4f1ea;color:#111;font-weight:800;cursor:pointer}
+.btn.alt{background:transparent;color:#fff;border:1px solid var(--line)}.btn.gold{background:linear-gradient(120deg,var(--gold),#f3ddae)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.badge{display:inline-flex;padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--gold)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:18px}table{border-collapse:collapse;width:100%;min-width:760px}th,td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-size:11px;letter-spacing:.13em;text-transform:uppercase}
+.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.sw{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer}.sw.on{outline:2px solid var(--gold);outline-offset:2px}
+input,select,textarea{width:100%;padding:12px 13px;border-radius:13px;border:1px solid var(--line);background:rgba(0,0,0,.32);color:#fff;outline:none}
+label{font-size:12px;font-weight:700;color:#d8d2c8;display:grid;gap:7px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px}.modal.open{display:flex}
+.sheet{width:min(760px,100%);max-height:92vh;overflow:auto;background:#121218;border:1px solid var(--line);border-radius:26px;padding:24px}
+.work{height:190px;border-radius:18px;margin:-6px -6px 16px;position:relative;overflow:hidden}.work:after{content:attr(data-tag);position:absolute;left:14px;bottom:12px;background:rgba(0,0,0,.55);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.progress{height:10px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--violet),var(--teal))}
+.toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#f4f1ea;color:#111;padding:12px 18px;border-radius:999px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:92vw;text-align:center}.toast.show{opacity:1;transform:translateX(-50%)}
+.calc{background:rgba(63,214,197,.1);border:1px solid rgba(63,214,197,.3);border-radius:16px;padding:15px;font-weight:700}
+.catrow td{background:linear-gradient(120deg,rgba(232,195,122,.16),rgba(155,123,255,.14),rgba(63,214,197,.10));font-family:Sora;font-weight:800;letter-spacing:.04em}
+.subrow td{background:rgba(255,255,255,.045);font-weight:800;color:var(--gold)}
+.catchips{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 16px}.catchip{border:1px solid var(--line);border-radius:999px;padding:8px 13px;background:rgba(255,255,255,.05);font-size:13px;font-weight:700}.catchip b{color:var(--gold)}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}.side{position:fixed;z-index:40;left:10px;right:10px;bottom:10px;top:auto;height:auto;padding:8px;border:1px solid var(--line);border-radius:22px}.logo{display:none}.nav{margin:0;display:flex;overflow-x:auto}.nav button{flex:0 0 auto;padding:10px 12px;font-size:13px}.main{padding-top:20px}}
+@media(max-width:560px){.roles{width:100%}.roles button{flex:1;padding:9px 6px}.form{grid-template-columns:1fr 1fr}.form .full{grid-column:1/-1}}
+
+/* ===== Best UI polish ===== */
+::selection{background:rgba(232,195,122,.45)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes glowShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes popIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
+#app>*{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+#app>*:nth-child(2){animation-delay:.05s}#app>*:nth-child(3){animation-delay:.1s}#app>*:nth-child(4){animation-delay:.15s}#app>*:nth-child(5){animation-delay:.2s}
+.hero{position:relative;overflow:hidden;background-size:180% 180%;animation:rise .5s both,glowShift 9s ease infinite;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.hero:before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-110px;top:-150px;background:radial-gradient(circle,rgba(232,195,122,.32),transparent 65%);pointer-events:none}
+.hero:after{content:"✦";position:absolute;right:26px;bottom:14px;font-size:42px;color:rgba(255,255,255,.16)}
+.hero h2{font-size:clamp(22px,3vw,32px);letter-spacing:-.01em}
+.card{transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);border-color:rgba(232,195,122,.38);box-shadow:0 18px 44px rgba(0,0,0,.34)}
+.btn{transition:transform .15s,box-shadow .2s,filter .2s}.btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(0,0,0,.3);filter:brightness(1.04)}.btn:active{transform:scale(.97)}
+.nav button,.roles button{transition:all .2s}.nav button:hover{color:#fff;background:rgba(255,255,255,.06)}.roles button:active{transform:scale(.96)}
+input,select,textarea{transition:border-color .2s,box-shadow .2s}input:focus,select:focus,textarea:focus{border-color:rgba(63,214,197,.65);box-shadow:0 0 0 3px rgba(63,214,197,.14)}
+tbody tr{transition:background .18s}tbody tr:hover{background:rgba(255,255,255,.035)}
+.progress i{transition:width .9s cubic-bezier(.22,1,.36,1)}
+.sw{transition:transform .18s,outline-color .18s;position:relative}.sw:hover{transform:scale(1.14)}.sw.on{transform:scale(1.1)}
+.sw-label{font-size:12px;color:var(--gold);font-weight:700;min-height:16px}
+.catcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin:0 0 16px}
+.catcard{border:1px solid var(--line);border-radius:19px;padding:15px;background:linear-gradient(140deg,rgba(255,255,255,.07),rgba(255,255,255,.025));transition:transform .22s,border-color .22s}
+.catcard:hover{transform:translateY(-3px);border-color:rgba(63,214,197,.45)}
+.catcard .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:Sora;font-weight:800;background:linear-gradient(130deg,rgba(232,195,122,.28),rgba(155,123,255,.25),rgba(63,214,197,.22));margin-bottom:10px}
+.catcard b{font-family:Sora}.catcard .amt{color:var(--gold);font-weight:800;margin-top:4px}
+.catbar{height:6px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:10px;overflow:hidden}.catbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--violet),var(--teal));transition:width .8s}
+.stickybar{position:sticky;bottom:14px;z-index:30;margin-top:16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:15px 18px;border-radius:20px;border:1px solid rgba(232,195,122,.35);background:rgba(14,14,20,.86);backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.stickybar .nums{display:flex;gap:20px;flex-wrap:wrap}.stickybar small{display:block;color:var(--mut);font-size:10px;letter-spacing:.14em;text-transform:uppercase}.stickybar b{font-family:Sora;font-size:19px}
+.empty{border:1.5px dashed rgba(255,255,255,.22);border-radius:22px;padding:38px 22px;text-align:center;color:var(--mut);background:rgba(255,255,255,.025)}
+.empty .big{font-size:38px;margin-bottom:8px}.empty h3{color:#f4f1ea}
+.modal.open .sheet{animation:popIn .32s cubic-bezier(.22,1,.36,1)}
+.previewwrap{grid-column:1/-1;border:1px solid var(--line);border-radius:18px;padding:16px;background:radial-gradient(420px 220px at 50% 0%,rgba(155,123,255,.14),transparent),rgba(0,0,0,.25)}
+.previewstage{height:190px;display:grid;place-items:center;position:relative}
+.rect{border:2px solid var(--gold);border-radius:8px;background:repeating-linear-gradient(90deg,rgba(232,195,122,.20) 0 14px,rgba(155,123,255,.13) 14px 28px);box-shadow:0 16px 38px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12);transition:width .3s,height .3s,background .3s;display:grid;place-items:center;text-align:center;padding:8px}
+.rect b{font-family:Sora;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.dim{font-size:12px;color:var(--mut);font-weight:700;text-align:center}
+.calc{font-family:Sora;font-size:16px}
+.work{transition:transform .3s}.card:hover .work{transform:scale(1.015)}
+@media(max-width:900px){.stickybar{bottom:86px}}
+@media(max-width:560px){.catcards{grid-template-columns:1fr 1fr}.stickybar{gap:9px;padding:13px 14px}.stickybar .nums{gap:13px}.stickybar b{font-size:16px}.previewstage{height:165px}.hero:after{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{.stickybar{display:none!important}}
+
+@media print{.side,.roles,.noprint{display:none!important}.wrap{display:block}.main{padding:0}body{background:#fff;color:#111}.card,.hero{background:#fff;border-color:#ddd}th,td{border-color:#ddd}}
+</style></head><body>
+<div class="wrap"><aside class="side"><div class="logo">ZYRA<small>DEVELOPED BY RK</small></div><nav class="nav" id="nav"></nav>
+<div class="small mut" style="margin-top:24px">Interior Measurement<br>& Estimate System</div></aside>
+<main class="main"><div class="top"><div><div class="eyebrow">ZYRA INTERIOR SYSTEM</div><h1 id="title">Measure. Calculate.<br>Build beautifully.</h1><div class="mut" id="subtitle"></div></div>
+<div class="roles" id="roles"></div></div><div id="app"></div></main></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div><div class="toast" id="toast"></div>
+<script>
+const KEY='zyraInteriorV1';
+const CATEGORIES=['Hall / Living','Bedroom 1','Bedroom 2','Bedroom 3','Kitchen','Pooja Room','Bathroom','Balcony','Staircase','Office','Custom'];
+
+const WORK_PARTS={
+'Hall / Living':['TV Wall','False Ceiling','Wall Panel','Crockery Unit','Window','Door','Custom'],
+'Bedroom 1':['Wardrobe','False Ceiling','Headboard Panel','Dressing Unit','Study Table','Wall Panel','Window','Custom'],
+'Bedroom 2':['Wardrobe','False Ceiling','Headboard Panel','Dressing Unit','Study Table','Wall Panel','Window','Custom'],
+'Bedroom 3':['Wardrobe','False Ceiling','Headboard Panel','Dressing Unit','Study Table','Wall Panel','Window','Custom'],
+'Kitchen':['Base Cabinets','Wall Cabinets','Loft','Counter Front','False Ceiling','Window','Custom'],
+'Pooja Room':['Pooja Unit','Wall Panel','False Ceiling','Door','Custom'],
+'Bathroom':['Vanity Unit','Wall Panel','False Ceiling','Mirror Unit','Ventilator Window','Custom'],
+'Balcony':['Railing','False Ceiling','Sliding Window','Sliding Door','Wall Panel','Custom'],
+'Staircase':['Wall Panel','Railing','False Ceiling','Storage Under Stairs','Custom'],
+'Office':['Workstation','Wall Panel','False Ceiling','Cabin Partition','Window','Custom'],
+'Custom':['Wall Panel','False Ceiling','Window','Door','Custom']};
+const PART_MATERIAL={'TV Wall':'WPC Louvers','False Ceiling':'Gypsum Ceiling','Wall Panel':'PVC Panel','Wardrobe':'MDF Board','Headboard Panel':'WPC Louvers','Dressing Unit':'MDF Board','Study Table':'MDF Board','Base Cabinets':'MDF Board','Wall Cabinets':'MDF Board','Loft':'MDF Board','Counter Front':'ACP Sheet','Pooja Unit':'MDF Board','Vanity Unit':'MDF Board','Mirror Unit':'MDF Board','Railing':'ACP Sheet','Sliding Window':'UPVC Window','Sliding Door':'UPVC Window','Window':'UPVC Window','Ventilator Window':'UPVC Window','Door':'MDF Board','Crockery Unit':'MDF Board','Storage Under Stairs':'MDF Board','Workstation':'MDF Board','Cabin Partition':'ACP Sheet'};
+function inferCategory(i){const r=(i.room||'').toLowerCase();if(r.includes('pooja'))return'Pooja Room';if(r.includes('kitchen'))return'Kitchen';if(r.includes('bedroom 2'))return'Bedroom 2';if(r.includes('bedroom 3'))return'Bedroom 3';if(r.includes('bedroom')||r.includes('wardrobe'))return'Bedroom 1';if(r.includes('bath'))return'Bathroom';if(r.includes('balcony'))return'Balcony';if(r.includes('stair'))return'Staircase';if(r.includes('office'))return'Office';if(r.includes('living')||r.includes('hall'))return'Hall / Living';return'Custom'}
+const seed={role:'Owner',view:'Dashboard',projectId:'p1',
+materials:[
+{id:'m1',name:'PVC Panel',unit:'sq.ft',rate:145,colors:[['Ivory White','#f2ead9'],['Teak Wood','#9a5a32'],['Grey Marble','#8d9299'],['Walnut','#5b3a28']]},
+{id:'m2',name:'UPVC Window',unit:'sq.ft',rate:420,colors:[['White','#f7f7f2'],['Black','#202027'],['Wood Finish','#8a5a36']]},
+{id:'m3',name:'WPC Louvers',unit:'sq.ft',rate:260,colors:[['Natural Oak','#c49a68'],['Charcoal','#33333b'],['Walnut','#5b3a28']]},
+{id:'m4',name:'ACP Sheet',unit:'sq.ft',rate:210,colors:[['Champagne Gold','#d9b878'],['Silver','#c9ccd1'],['Graphite','#454852']]},
+{id:'m5',name:'Gypsum Ceiling',unit:'sq.ft',rate:95,colors:[['Ceiling White','#faf8f2'],['Warm Ivory','#efe3cf']]},
+{id:'m6',name:'MDF Board',unit:'sq.ft',rate:180,colors:[['Matte White','#f1eee7'],['Teak','#9a5a32'],['Sage','#9caf9b']]}],
+projects:[
+{id:'p1',customer:'Kumar Residence',place:'Pollachi',phone:'9876543210',stage:'Material Work',progress:62,advance:60000,items:[
+{id:'i1',category:'Hall / Living',room:'TV Wall',material:'WPC Louvers',color:'Natural Oak',w:10,wi:6,h:9,hi:0,qty:1,rate:260},
+{id:'i2',category:'Bedroom 1',room:'Ceiling',material:'Gypsum Ceiling',color:'Ceiling White',w:12,wi:0,h:10,hi:6,qty:1,rate:95},
+{id:'i3',category:'Kitchen',room:'Window',material:'UPVC Window',color:'White',w:5,wi:0,h:4,hi:6,qty:2,rate:420},
+{id:'i4',category:'Pooja Room',room:'Wall Panel',material:'PVC Panel',color:'Teak Wood',w:6,wi:0,h:8,hi:0,qty:1,rate:145},
+{id:'i8',category:'Bedroom 1',room:'Wardrobe Shutters',material:'MDF Board',color:'Teak',w:8,wi:0,h:7,hi:0,qty:1,rate:180},
+{id:'i9',category:'Bedroom 2',room:'Ceiling',material:'Gypsum Ceiling',color:'Ceiling White',w:11,wi:0,h:10,hi:0,qty:1,rate:95},
+{id:'i10',category:'Bedroom 3',room:'Wall Panel',material:'PVC Panel',color:'Ivory White',w:10,wi:0,h:9,hi:0,qty:1,rate:145},
+{id:'i11',category:'Bathroom',room:'Wall Panel',material:'PVC Panel',color:'Grey Marble',w:7,wi:0,h:8,hi:0,qty:1,rate:145},
+{id:'i12',category:'Balcony',room:'Sliding Window',material:'UPVC Window',color:'White',w:6,wi:0,h:7,hi:0,qty:1,rate:420}]},
+{id:'p2',customer:'Sri Cafe',place:'Anaimalai',phone:'9876543211',stage:'Measurement Done',progress:25,advance:25000,items:[
+{id:'i5',category:'Custom',customCategory:'Cafe Counter',room:'Counter Front',material:'ACP Sheet',color:'Champagne Gold',w:12,wi:0,h:3,hi:6,qty:1,rate:210},
+{id:'i6',category:'Hall / Living',room:'Wall Panels',material:'PVC Panel',color:'Grey Marble',w:18,wi:0,h:9,hi:0,qty:1,rate:145}]},
+{id:'p3',customer:'Meena Home',place:'Udumalpet',phone:'9876543212',stage:'Completed',progress:100,advance:20160,items:[
+{id:'i7',category:'Bedroom 1',room:'Wardrobe Shutters',material:'MDF Board',color:'Matte White',w:8,wi:0,h:7,hi:0,qty:2,rate:180}]}],
+works:[
+{title:'Living Room WPC Wall',place:'Pollachi',material:'WPC Louvers · Natural Oak',area:'94.5 sq.ft',amount:24570,bg:'linear-gradient(135deg,#6b4326,#c49a68 55%,#2b1c12)'},
+{title:'Cafe Counter ACP Finish',place:'Anaimalai',material:'ACP · Champagne Gold',area:'42 sq.ft',amount:8820,bg:'linear-gradient(135deg,#8a6a2f,#e8c37a 55%,#3a2b12)'},
+{title:'Bedroom Gypsum Ceiling',place:'Pollachi',material:'Gypsum · Ceiling White',area:'126 sq.ft',amount:11970,bg:'linear-gradient(135deg,#d8d2c4,#fffaf0 55%,#8d9299)'},
+{title:'UPVC Windows — New Home',place:'Udumalpet',material:'UPVC · White',area:'45 sq.ft',amount:18900,bg:'linear-gradient(135deg,#26303a,#9fc7d8 55%,#101820)'}],
+enquiries:[]};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){S=structuredClone(seed)}
+S.projects.forEach(p=>p.items.forEach(i=>{if(!i.category)i.category=inferCategory(i)}));
+const $=s=>document.querySelector(s), money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const proj=()=>S.projects.find(p=>p.id===S.projectId)||S.projects[0];
+const sqft=i=>(i.w+i.wi/12)*(i.h+i.hi/12)*i.qty, amt=i=>sqft(i)*i.rate;
+const total=p=>p.items.reduce((a,i)=>a+amt(i),0);
+const catLabel=i=>i.category==='Custom'?(i.customCategory||'Custom'):(i.category||inferCategory(i));
+function groupedItems(p){const map=new Map();p.items.forEach(i=>{const k=catLabel(i);if(!map.has(k))map.set(k,[]);map.get(k).push(i)});
+return[...map.entries()].map(([label,items])=>({label,items,area:items.reduce((a,i)=>a+sqft(i),0),amount:items.reduce((a,i)=>a+amt(i),0)}))
+.sort((a,b)=>{const ai=CATEGORIES.indexOf(a.label),bi=CATEGORIES.indexOf(b.label);return(ai<0?99:ai)-(bi<0?99:bi)})}
+const CAT_ICON={'Hall / Living':'⌂','Bedroom 1':'▣','Bedroom 2':'▣','Bedroom 3':'▣','Kitchen':'♨','Pooja Room':'✦','Bathroom':'◐','Balcony':'☀','Staircase':'⌁','Office':'▤'};
+function categorySummary(p){const g=groupedItems(p);if(!g.length)return emptyState('No categories yet','Add your first measurement — Hall, Bedroom, Kitchen, Pooja Room and more.');const t=total(p)||1;
+return`<div class="catcards">${g.map(x=>`<div class="catcard"><div class="ic">${CAT_ICON[x.label]||'✧'}</div><b>${x.label}</b><div class="small mut">${x.items.length} item${x.items.length>1?'s':''} · ${x.area.toFixed(1)} sq.ft</div><div class="amt">${money(x.amount)}</div><div class="catbar"><i style="width:${Math.max(4,x.amount/t*100)}%"></i></div></div>`).join('')}</div>`}
+function emptyState(t,p){return`<div class="empty"><div class="big">✦</div><h3>${t}</h3><p>${p}</p></div>`}
+function stickySummary(p,actions=''){return`<div class="stickybar noprint"><div class="nums"><div><small>Total Estimate</small><b>${money(total(p))}</b></div><div><small>Advance</small><b>${money(p.advance)}</b></div><div><small>Balance</small><b style="color:var(--gold)">${money(total(p)-p.advance)}</b></div></div><div class="row">${actions}</div></div>`}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+const NAV={Owner:['Dashboard','Projects','Materials','Past Work','Estimate'],Client:['My Project','Past Work','Materials'],Public:['Home','Past Work','Materials','Enquiry']};
+function render(){save();$('#roles').innerHTML=['Owner','Client','Public'].map(r=>`<button class="${S.role===r?'on':''}" onclick="setRole('${r}')">${r}</button>`).join('');
+if(!NAV[S.role].includes(S.view))S.view=NAV[S.role][0];
+$('#nav').innerHTML=NAV[S.role].map(v=>`<button class="${S.view===v?'on':''}" onclick="go('${v}')">${v}</button>`).join('');
+$('#subtitle').textContent=S.role==='Owner'?'Owner view — measurements, rates, estimates and payments.':S.role==='Client'?'Client view — your estimate, progress and payment status.':'Public view — past work, materials and enquiry.';
+({Dashboard:dash,Projects:projects,Materials:materials,'Past Work':works,Estimate:estimate,'My Project':client,Home:home,Enquiry:enquiry}[S.view])();}
+function setRole(r){S.role=r;S.view=NAV[r][0];render()} function go(v){S.view=v;render();scrollTo({top:0,behavior:'smooth'})}
+function hero(t,p){return `<section class="hero"><h2>${t}</h2><p>${p}</p></section>`}
+function dash(){const gt=S.projects.reduce((a,p)=>a+total(p),0),adv=S.projects.reduce((a,p)=>a+p.advance,0);
+$('#app').innerHTML=hero('Every measurement. Every rupee. Clear.','Add work category-wise — Hall, Bedroom 1/2/3, Kitchen, Pooja Room and more — with material, colour, width, height and your rate per sq.ft. ZYRA calculates area and amount instantly.')+
+`<div class="grid g4">${[['Projects',S.projects.length],['Total Estimate',money(gt)],['Advance Received',money(adv)],['Balance',money(gt-adv)]].map(x=>`<div class="card stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
+<div class="row between" style="margin:24px 0 14px"><h2>Buildings / Customers</h2><button class="btn gold" onclick="addProject()">+ Add Building</button></div>
+<div class="grid g3">${S.projects.map(p=>`<div class="card"><span class="badge">${p.stage}</span><h3 style="margin-top:12px">${p.customer}</h3><div class="mut">${p.place} · ${groupedItems(p).length} categories · ${p.items.length} work items</div><h2 style="margin:14px 0">${money(total(p))}</h2><div class="progress"><i style="width:${p.progress}%"></i></div><div class="row" style="margin-top:16px"><button class="btn" onclick="openProject('${p.id}')">Measurements</button><button class="btn alt" onclick="openEstimate('${p.id}')">Estimate</button></div></div>`).join('')}</div>
+<div class="row noprint" style="margin-top:22px"><button class="btn alt" onclick="resetDemo()">Reset Demo Data</button></div>`}
+function openProject(id){S.projectId=id;S.view='Projects';render()} function openEstimate(id){S.projectId=id;S.view='Estimate';render()}
+function itemTable(p,edit){const groups=groupedItems(p);return `<div class="tablewrap"><table><thead><tr><th>Work</th><th>Material</th><th>Colour</th><th>Size</th><th>Qty</th><th>Area</th><th>Rate</th><th>Amount</th>${edit?'<th></th>':''}</tr></thead><tbody>
+${groups.map(g=>`<tr class="catrow"><td colspan="${edit?9:8}">${g.label} <span class="small mut">· ${g.items.length} item${g.items.length>1?'s':''}</span></td></tr>
+${g.items.map(i=>`<tr><td><b>${i.room}</b></td><td>${i.material}</td><td>${i.color}</td><td>${i.w}'${i.wi}" × ${i.h}'${i.hi}"</td><td>${i.qty}</td><td>${sqft(i).toFixed(1)} sq.ft</td><td>${money(i.rate)}</td><td><b>${money(amt(i))}</b></td>${edit?`<td><button class="btn alt" onclick="delItem('${i.id}')">Delete</button></td>`:''}</tr>`).join('')}
+<tr class="subrow"><td colspan="5">${g.label} Subtotal</td><td>${g.area.toFixed(1)} sq.ft</td><td></td><td>${money(g.amount)}</td>${edit?'<td></td>':''}</tr>`).join('')||'<tr><td colspan="9">✦ No measurements yet — tap + Add Measurement to begin.</td></tr>'}
+</tbody></table></div>`}
+function projects(){const p=proj();$('#app').innerHTML=hero(p.customer+' — '+p.place,`${p.stage} · ${p.progress}% complete · Advance ${money(p.advance)} · Balance ${money(total(p)-p.advance)}`)+
+`<div class="row between" style="margin-bottom:14px"><select style="max-width:320px" onchange="S.projectId=this.value;render()">${S.projects.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${x.customer} — ${x.place}</option>`).join('')}</select>
+<button class="btn gold" onclick="addItem()">+ Add Measurement</button></div>${categorySummary(p)}${itemTable(p,true)}
+<div class="grid g3" style="margin-top:16px"><div class="card stat"><b>${p.items.reduce((a,i)=>a+sqft(i),0).toFixed(1)}</b><span>Total sq.ft</span></div><div class="card stat"><b>${money(total(p))}</b><span>Estimate Total</span></div><div class="card stat"><b>${money(total(p)-p.advance)}</b><span>Balance</span></div></div>${stickySummary(p,`<button class="btn gold" onclick="addItem()">+ Measurement</button><button class="btn alt" onclick="openEstimate('${p.id}')">Estimate →</button>`)}`}
+function materials(){const edit=S.role==='Owner';$('#app').innerHTML=hero('Materials & Colours','PVC, UPVC, WPC, ACP, Gypsum, MDF and more — each material with colour options and rate per sq.ft.')+
+`<div class="grid g3">${S.materials.map(m=>`<div class="card"><span class="badge">${m.unit}</span><h3 style="margin-top:12px">${m.name}</h3><div class="swatches">${m.colors.map((c,ci)=>`<button type="button" class="sw ${ci===0?'on':''}" aria-label="${c[0]}" title="${c[0]}" style="background:${c[1]}" onclick="pickSwatch(this,'${c[0]}')"></button>`).join('')}</div><div class="sw-label">${m.colors[0][0]}</div><div class="small mut">${m.colors.map(c=>c[0]).join(' · ')}</div>
+${edit?`<label style="margin-top:14px">Rate per sq.ft (₹)<input type="number" value="${m.rate}" onchange="setRate('${m.id}',this.value)"></label>`:`<h2 style="margin-top:14px">${money(m.rate)} <span class="small mut">/ sq.ft onwards</span></h2>`}</div>`).join('')}</div>`}
+function pickSwatch(el,name){const box=el.closest('.card');box.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));el.classList.add('on');const l=box.querySelector('.sw-label');if(l)l.textContent=name}
+function setRate(id,v){S.materials.find(m=>m.id===id).rate=+v||0;save();toast('Rate updated')}
+function works(){ $('#app').innerHTML=hero('Past Work','Real completed interior material work — walls, ceilings, windows, counters and panels.')+
+`<div class="grid g2">${S.works.map(w=>`<div class="card"><div class="work" data-tag="${w.place}" style="background:${w.bg}"></div><h3>${w.title}</h3><div class="mut">${w.material}</div><div class="row between" style="margin-top:12px"><span class="badge">${w.area}</span><b>${money(w.amount)}</b></div></div>`).join('')}</div>`}
+function estimate(){const p=proj();$('#app').innerHTML=hero('Estimate — '+p.customer,`${p.place} · Category-wise estimate · Prepared by ZYRA Interior · Developed by RK`)+categorySummary(p)+itemTable(p,false)+
+`<div class="grid g3" style="margin-top:16px"><div class="card stat"><b>${money(total(p))}</b><span>Total</span></div>
+<div class="card"><label>Advance Received (₹)<input type="number" value="${p.advance}" onchange="proj().advance=+this.value||0;render()"></label></div>
+<div class="card stat"><b>${money(total(p)-p.advance)}</b><span>Balance Payable</span></div></div>
+${stickySummary(p,`<button class="btn gold" onclick="window.print()">Print / PDF</button><button class="btn" onclick="shareWA()">WhatsApp Share</button>`)}`}
+function client(){const p=S.projects[0];$('#app').innerHTML=hero('Welcome, '+p.customer,`Your ${p.place} interior work is ${p.progress}% complete — ${p.stage}.`)+
+`<div class="card"><div class="row between"><h3>Work Progress</h3><b>${p.progress}%</b></div><div class="progress" style="margin:14px 0"><i style="width:${p.progress}%"></i></div><div class="small mut">Measurement → Material Selection → Material Work → Finishing → Handover</div></div>
+<div style="height:16px"></div>${categorySummary(p)}${itemTable(p,false)}
+<div class="grid g3" style="margin-top:16px"><div class="card stat"><b>${money(total(p))}</b><span>Your Estimate</span></div><div class="card stat"><b>${money(p.advance)}</b><span>Advance Paid</span></div><div class="card stat"><b>${money(total(p)-p.advance)}</b><span>Balance</span></div></div>${stickySummary(p,'<span class="badge">✦ Transparent pricing</span>')}`}
+function home(){ $('#app').innerHTML=hero('Interior material work, measured clearly.','PVC panels, UPVC windows, WPC louvers, ACP, gypsum ceilings and more — with transparent per sq.ft pricing.')+
+`<div class="row" style="margin-bottom:18px"><button class="btn gold" onclick="go('Enquiry')">Get Free Estimate</button><button class="btn alt" onclick="go('Past Work')">See Past Work</button></div>
+<div class="grid g3">${S.materials.slice(0,3).map(m=>`<div class="card"><h3>${m.name}</h3><div class="swatches">${m.colors.map((c,ci)=>`<button type="button" class="sw ${ci===0?'on':''}" title="${c[0]}" style="background:${c[1]}" onclick="pickSwatch(this,'${c[0]}')"></button>`).join('')}</div><div class="sw-label">${m.colors[0][0]}</div><b>${money(m.rate)} / sq.ft onwards</b></div>`).join('')}</div>`}
+function enquiry(){ $('#app').innerHTML=hero('Get a Free Estimate','Tell us your building and work needed. We will call you back with measurement and pricing.')+
+`<div class="card"><form class="form" onsubmit="sendEnquiry(event)"><label>Name<input required id="eqName"></label><label>Phone<input required id="eqPhone"></label><label>Place<input required id="eqPlace"></label>
+<label>Work Needed<select id="eqWork">${S.materials.map(m=>`<option>${m.name}</option>`).join('')}<option>Complete Interior Material Work</option></select></label>
+<label class="full">Message<textarea id="eqMsg" rows="3" placeholder="New building, living room wall + ceiling..."></textarea></label>
+<button class="btn gold">Send Enquiry</button></form></div>`}
+function sendEnquiry(e){e.preventDefault();S.enquiries.push({name:eqName.value,phone:eqPhone.value,place:eqPlace.value,work:eqWork.value,msg:eqMsg.value});save();toast('Enquiry sent. We will call you soon.');e.target.reset()}
+function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('open')} function closeModal(){$('#modal').classList.remove('open')}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeModal()};
+function addProject(){openModal(`<h2>Add Building / Customer</h2><form class="form" onsubmit="saveProject(event)" style="margin-top:16px">
+<label>Customer / Building<input required id="npName" placeholder="Kumar Residence"></label><label>Place<input required id="npPlace"></label><label>Phone<input id="npPhone"></label>
+<div class="row full"><button class="btn gold">Save Building</button><button type="button" class="btn alt" onclick="closeModal()">Cancel</button></div></form>`)}
+function saveProject(e){e.preventDefault();const id='p'+Date.now();S.projects.unshift({id,customer:npName.value,place:npPlace.value,phone:npPhone.value,stage:'Measurement Done',progress:10,advance:0,items:[]});S.projectId=id;closeModal();S.view='Projects';render();toast('Building added')}
+function addItem(){const m=S.materials[0];openModal(`<h2>Add Measurement</h2><p class="mut small">${proj().customer} — enter size and your rate, amount auto-calculates.</p>
+<form class="form" onsubmit="saveItem(event)" style="margin-top:14px">
+<label>Category<select id="itCategory" onchange="catChanged()">${CATEGORIES.map(c=>`<option>${c}</option>`).join('')}</select></label>
+<label id="customCatWrap" style="display:none">Custom Category<input id="itCustomCategory" placeholder="Dining / Study / Store Room"></label>
+<label>Work Part<select id="itPart" onchange="partChanged()"></select></label>
+<label id="customPartWrap" style="display:none">Custom Work Part<input id="itCustomPart" placeholder="e.g. Shoe Rack" oninput="itRoom.value=this.value"></label>
+<label class="full">Work Name<input required id="itRoom" placeholder="TV Wall / Ceiling / Wardrobe / Window"></label>
+<label>Material<select id="itMat" onchange="matChanged()">${S.materials.map(x=>`<option>${x.name}</option>`).join('')}</select></label>
+<label>Colour<select id="itColor" onchange="colorChanged()"></select></label>
+<div class="full"><div class="small mut" style="margin-bottom:6px;font-weight:700">Tap a colour</div><div class="swatches" id="itSwatches" style="margin:0"></div></div>
+<label>Width (ft)<input type="number" step="0.1" min="0" id="itW" value="10" oninput="calcPreview()"></label>
+<label>Width (in)<input type="number" min="0" max="11" id="itWi" value="6" oninput="calcPreview()"></label>
+<label>Height (ft)<input type="number" step="0.1" min="0" id="itH" value="9" oninput="calcPreview()"></label>
+<label>Height (in)<input type="number" min="0" max="11" id="itHi" value="0" oninput="calcPreview()"></label>
+<label>Quantity<input type="number" min="1" id="itQty" value="1" oninput="calcPreview()"></label>
+<label>Rate per sq.ft (₹)<input type="number" min="0" id="itRate" value="${m.rate}" oninput="calcPreview()"></label>
+<div class="previewwrap"><div class="dim" id="dimTop"></div><div class="previewstage"><div class="rect" id="rectPreview"><b id="rectLabel"></b></div></div><div class="dim" id="dimSide"></div></div>
+<div class="calc full" id="calcBox"></div>
+<div class="row full"><button class="btn gold">Save Measurement</button><button type="button" class="btn alt" onclick="closeModal()">Cancel</button></div></form>`);partsChanged()}
+function catChanged(){customCatWrap.style.display=itCategory.value==='Custom'?'grid':'none';partsChanged()}
+function partsChanged(){const parts=WORK_PARTS[itCategory.value]||WORK_PARTS.Custom;itPart.innerHTML=parts.map(x=>`<option>${x}</option>`).join('');itPart.value=parts[0];partChanged()}
+function partChanged(){const v=itPart.value;customPartWrap.style.display=v==='Custom'?'grid':'none';
+if(v!=='Custom'){itRoom.value=v;const mat=PART_MATERIAL[v];if(mat&&S.materials.some(m=>m.name===mat)){itMat.value=mat;matChanged()}}else{itRoom.value=itCustomPart.value||'';calcPreview()}}
+function matChanged(){const m=S.materials.find(x=>x.name===itMat.value);itColor.innerHTML=m.colors.map(c=>`<option>${c[0]}</option>`).join('');itColor.value=m.colors[0][0];itRate.value=m.rate;renderSwatches();calcPreview()}
+function renderSwatches(){const m=S.materials.find(x=>x.name===itMat.value);itSwatches.innerHTML=m.colors.map(c=>`<button type="button" class="sw ${c[0]===itColor.value?'on':''}" title="${c[0]}" aria-label="${c[0]}" style="background:${c[1]}" onclick="itColor.value='${c[0]}';colorChanged()"></button>`).join('')}
+function colorChanged(){renderSwatches();calcPreview()}
+function calcPreview(){const i={w:+itW.value||0,wi:+itWi.value||0,h:+itH.value||0,hi:+itHi.value||0,qty:+itQty.value||1,rate:+itRate.value||0};
+calcBox.textContent=`Area: ${sqft(i).toFixed(1)} sq.ft × ${money(i.rate)} = ${money(amt(i))}`;
+const W=i.w+i.wi/12,H=i.h+i.hi/12,m=S.materials.find(x=>x.name===itMat.value),col=m?m.colors.find(c=>c[0]===itColor.value):null;
+const scale=Math.min(300/Math.max(W,.1),150/Math.max(H,.1)),rw=Math.max(70,W*scale),rh=Math.max(46,H*scale),r=document.getElementById('rectPreview');
+if(r){r.style.width=rw+'px';r.style.height=rh+'px';if(col)r.style.background=`linear-gradient(135deg,${col[1]}cc,${col[1]}55),repeating-linear-gradient(90deg,rgba(255,255,255,.14) 0 12px,transparent 12px 24px)`;
+rectLabel.innerHTML=`${itMat.value}<br><span class="small">${itColor.value}${i.qty>1?' × '+i.qty:''}</span>`;
+dimTop.textContent=`↔ Width ${i.w}'${i.wi}"`;dimSide.textContent=`↕ Height ${i.h}'${i.hi}" · Preview scaled to proportion`}}
+function saveItem(e){e.preventDefault();proj().items.push({id:'i'+Date.now(),category:itCategory.value,customCategory:itCategory.value==='Custom'?(itCustomCategory.value.trim()||'Custom'):'',room:itRoom.value,material:itMat.value,color:itColor.value,w:+itW.value||0,wi:+itWi.value||0,h:+itH.value||0,hi:+itHi.value||0,qty:+itQty.value||1,rate:+itRate.value||0});closeModal();render();toast('Measurement added — amount calculated')}
+function delItem(id){proj().items=proj().items.filter(i=>i.id!==id);render();toast('Item removed')}
+function shareWA(){const p=proj();const txt=`ZYRA Interior Estimate — ${p.customer}, ${p.place}\n`+groupedItems(p).map(g=>`\n${g.label}\n`+g.items.map(i=>`• ${i.room} (${i.material}, ${i.color}) ${sqft(i).toFixed(1)} sq.ft = ${money(amt(i))}`).join('\n')+`\n${g.label} Subtotal: ${money(g.amount)}`).join('\n')+`\n\nTotal: ${money(total(p))}\nAdvance: ${money(p.advance)}\nBalance: ${money(total(p)-p.advance)}`;
+window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
+function resetDemo(){localStorage.removeItem(KEY);S=structuredClone(seed);render();toast('Demo reset')}
+render();
+</script>
+<!-- ===== Phone app layer (minimum): PIN + swipe + PWA. Demo unchanged above. ===== -->
+<style>
+#pinGate{position:fixed;inset:0;z-index:200;background:#07070b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+#pinGate:before{content:"";position:absolute;inset:0;background:radial-gradient(700px 420px at 12% -5%,rgba(232,195,122,.20),transparent 60%),radial-gradient(760px 500px at 92% 8%,rgba(155,123,255,.22),transparent 60%),radial-gradient(700px 520px at 55% 105%,rgba(63,214,197,.14),transparent 60%)}
+#pinGate>*{position:relative}
+.pinLogo{font-family:Georgia,serif;font-size:30px;letter-spacing:.42em;padding-left:.42em;color:#fff}
+.pinLogo small{display:block;font-family:Inter,sans-serif;font-size:10px;letter-spacing:.5em;padding-left:.5em;color:#e8c37a;margin-top:8px;font-weight:700}
+#pinTitle{color:#a8a29a;font-size:14px;min-height:20px}
+.pinBoxes{display:flex;gap:10px}
+.pinBox{width:52px;height:62px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:24px;color:#fff}
+.pinBox.on{border-color:#e8c37a}
+.pinBox.err{border-color:#ff6b6b;animation:pinShake .3s}
+@keyframes pinShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pinPad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+.pinPad button{height:64px;border-radius:50%;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:#fff;font-size:24px;cursor:pointer;touch-action:manipulation}
+.pinPad button:active{background:rgba(155,123,255,.35);transform:scale(.95)}
+.pinLink{background:none;border:0;color:#e8c37a;font-weight:700;cursor:pointer;font-size:14px}
+#pinMsg{color:#ff9a9a;font-size:13px;min-height:18px;max-width:320px}
+input,select,textarea{font-size:16px!important}
+button{touch-action:manipulation}
+@media(max-width:900px){.side .small{display:none}}
+</style>
+<div id="pinGate" hidden>
+ <div class="pinLogo">ZYRA<small>INTERIOR</small></div>
+ <div id="pinTitle">Enter PIN</div>
+ <div class="pinBoxes" id="pinBoxes"></div>
+ <div id="pinMsg"></div>
+ <div class="pinPad" id="pinPad"></div>
+ <button class="pinLink" id="pinForgot" hidden>Forgot PIN?</button>
+</div>
+<script>
+(function(){
+var PK='zyraInteriorPinV2',gate=document.getElementById('pinGate'),title=document.getElementById('pinTitle'),
+boxes=document.getElementById('pinBoxes'),pad=document.getElementById('pinPad'),msg=document.getElementById('pinMsg'),
+forgot=document.getElementById('pinForgot'),buf='',stage='',first='',rec='';
+function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
+function stored(){try{return JSON.parse(localStorage.getItem(PK))}catch(e){return null}}
+function draw(){var n=Math.max(4,buf.length);boxes.innerHTML='';
+ for(var i=0;i<n;i++){var d=document.createElement('div');d.className='pinBox'+(i===buf.length?' on':'');d.textContent=i<buf.length?'●':'';boxes.appendChild(d)}}
+function show(t){title.textContent=t;buf='';msg.textContent='';draw()}
+function open(){gate.hidden=true;document.body.style.overflow=''}
+function start(){var st=stored();gate.hidden=false;document.body.style.overflow='hidden';
+ if(!st){stage='set';forgot.hidden=true;show('Create a 4–6 digit PIN')}
+ else{stage='unlock';forgot.hidden=false;show('Enter PIN')}}
+function fail(t){msg.textContent=t;boxes.querySelectorAll('.pinBox').forEach(function(b){b.classList.add('err')});
+ setTimeout(function(){buf='';draw()},450)}
+function done(){
+ if(stage==='set'){if(buf.length<4)return fail('Minimum 4 digits');first=buf;stage='confirm';show('Enter PIN again');return}
+ if(stage==='confirm'){if(buf!==first){stage='set';return fail('PIN did not match. Try again')}
+  rec='';var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  for(var i=0;i<8;i++)rec+=chars[Math.floor(Math.random()*chars.length)];
+  localStorage.setItem(PK,JSON.stringify({pin:hash(first),rec:hash(rec)}));
+  stage='recovery';title.innerHTML='Recovery code — save it<br><b style="color:#e8c37a;font-size:22px;letter-spacing:.2em">'+rec+'</b><br>Tap ✓ to continue';buf='';draw();return}
+ if(stage==='recovery'){open();return}
+ if(stage==='unlock'){var st=stored();
+  if(st&&hash(buf)===st.pin){open()}else fail('Wrong PIN');return}
+ if(stage==='reset'){if(buf.length<4)return fail('Minimum 4 digits');
+  localStorage.setItem(PK,JSON.stringify({pin:hash(buf),rec:stored().rec}));open();return}
+}
+function key(k){if(k==='C'){buf=''}else if(k==='⌫'){buf=buf.slice(0,-1)}
+ else if(k==='✓'){done();return}
+ else if(buf.length<6){buf+=k}
+ draw();if(stage==='unlock'&&buf.length>=4){var st=stored();if(st&&hash(buf)===st.pin)done()}}
+['1','2','3','4','5','6','7','8','9','C','0','⌫'].forEach(function(k){
+ var b=document.createElement('button');b.type='button';b.textContent=k;b.onclick=function(){key(k)};pad.appendChild(b)});
+var ok=document.createElement('button');ok.type='button';ok.textContent='✓';ok.style.gridColumn='2';ok.onclick=function(){key('✓')};pad.appendChild(ok);
+forgot.onclick=function(){var code=prompt('Enter recovery code');if(!code)return;
+ var st=stored();if(st&&hash(code.trim().toUpperCase())===st.rec){stage='reset';show('Set a new PIN')}
+ else msg.textContent='Recovery code did not match'};
+document.addEventListener('keydown',function(e){if(gate.hidden)return;
+ if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter')key('✓')});
+start();
+/* Swipe left/right = next/previous view (demo nav order), sheet swipe-down closes */
+var sx=0,sy=0;
+document.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',function(e){if(!gate.hidden)return;
+ var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+ var modal=document.getElementById('modal');
+ if(modal&&modal.classList.contains('open')){if(dy>90&&Math.abs(dy)>Math.abs(dx))closeModal();return}
+ if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.4)return;
+ if(e.target.closest('input,select,textarea,.tablewrap,.nav'))return;
+ var views=NAV[S.role],i=views.indexOf(S.view),n=dx<0?i+1:i-1;
+ if(n>=0&&n<views.length)go(views[n])},{passive:true});
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)
+ navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body></html>
