@@ -257,115 +257,19 @@ window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')}
 function resetDemo(){localStorage.removeItem(KEY);S=structuredClone(seed);render();toast('Demo reset')}
 render();
 </script>
-<!-- ===== Phone app layer (minimum): PIN + swipe + PWA. Demo unchanged above. ===== -->
+<!-- ===== Phone app layer (minimum): swipe + PWA. Direct open, no PIN. Demo unchanged above. ===== -->
 <style>
-#pinGate{position:fixed;inset:0;z-index:200;background:#07070b;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:28px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;overflow-y:auto;-webkit-overflow-scrolling:touch}
-#pinGate:before{content:"";position:absolute;inset:0;background:radial-gradient(700px 420px at 12% -5%,rgba(232,195,122,.20),transparent 60%),radial-gradient(760px 500px at 92% 8%,rgba(155,123,255,.22),transparent 60%),radial-gradient(700px 520px at 55% 105%,rgba(63,214,197,.14),transparent 60%)}
-#pinGate>*{position:relative}
-.pinLogo{font-family:Georgia,serif;font-size:30px;letter-spacing:.42em;padding-left:.42em;color:#fff}
-.pinLogo small{display:block;font-family:Inter,sans-serif;font-size:10px;letter-spacing:.5em;padding-left:.5em;color:#e8c37a;margin-top:8px;font-weight:700}
-#pinTitle{color:#a8a29a;font-size:14px;min-height:20px}
-.pinBoxes{display:flex;gap:10px}
-.pinBox{width:52px;height:62px;border:1px solid rgba(255,255,255,.16);border-radius:16px;background:rgba(255,255,255,.05);display:grid;place-items:center;font-size:24px;color:#fff}
-.pinBox.on{border-color:#e8c37a}
-.pinBox.err{border-color:#ff6b6b;animation:pinShake .3s}
-@keyframes pinShake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.pinPad{display:grid;grid-template-columns:repeat(3,68px);gap:10px}
-.pinPad button{height:58px;border-radius:50%;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);color:#fff;font-size:24px;cursor:pointer;touch-action:manipulation}
-.pinPad button:active{background:rgba(155,123,255,.35);transform:scale(.95)}
-.pinLink{background:none;border:0;color:#e8c37a;font-weight:700;cursor:pointer;font-size:14px;padding:10px}
-#pinMsg{color:#ff9a9a;font-size:13px;min-height:18px;max-width:320px}
-#pinAction{min-width:240px;min-height:54px;border:0;border-radius:999px;background:linear-gradient(120deg,#e8c37a,#c9a7ff);color:#171321;font-size:17px;font-weight:800;cursor:pointer;touch-action:manipulation;box-shadow:0 10px 30px rgba(201,167,255,.28)}
-#pinAction:active{transform:scale(.97)}
-#pinRecBox{display:flex;flex-direction:column;gap:10px;width:min(320px,100%)}
-#pinRecBox input{min-height:54px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;text-align:center;letter-spacing:.25em;text-transform:uppercase;padding:0 14px}
-#pinRecBox[hidden],#pinAction[hidden],.pinPad[hidden],.pinBoxes[hidden]{display:none}
 input,select,textarea{font-size:16px!important}
 button{touch-action:manipulation}
 @media(max-width:900px){.side .small{display:none}}
 </style>
-<div id="pinGate" hidden>
- <div class="pinLogo">ZYRA<small>INTERIOR</small></div>
- <div id="pinTitle">Enter PIN</div>
- <div class="pinBoxes" id="pinBoxes"></div>
- <div id="pinMsg" role="alert"></div>
- <div id="pinRecBox" hidden>
-  <input id="pinRecInput" autocomplete="off" autocapitalize="characters" placeholder="RECOVERY CODE" aria-label="Recovery code">
-  <button id="pinAction2" type="button" style="min-height:54px;border:0;border-radius:999px;background:linear-gradient(120deg,#e8c37a,#c9a7ff);color:#171321;font-size:17px;font-weight:800;cursor:pointer">Verify code</button>
-  <button class="pinLink" id="pinRecCancel" type="button">Back to PIN</button>
- </div>
- <div class="pinPad" id="pinPad"></div>
- <button id="pinAction" type="button">Continue</button>
- <button class="pinLink" id="pinForgot" type="button" hidden>Forgot PIN?</button>
-</div>
 <script>
 (function(){
-var PK='zyraInteriorPinV2',gate=document.getElementById('pinGate'),title=document.getElementById('pinTitle'),
-boxes=document.getElementById('pinBoxes'),pad=document.getElementById('pinPad'),msg=document.getElementById('pinMsg'),
-forgot=document.getElementById('pinForgot'),action=document.getElementById('pinAction'),
-recBox=document.getElementById('pinRecBox'),recInput=document.getElementById('pinRecInput'),
-buf='',stage='',first='',rec='',busy=false,timer=null;
-function hash(x){var h=5381;for(var i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))>>>0;return 'h'+h.toString(36)}
-function stored(){try{var st=JSON.parse(localStorage.getItem(PK));return st&&typeof st.pin==='string'?st:null}catch(e){return null}}
-function draw(){var n=Math.max(4,buf.length);boxes.innerHTML='';
- for(var i=0;i<n;i++){var d=document.createElement('div');d.className='pinBox'+(i===buf.length?' on':'');d.textContent=i<buf.length?'\u25CF':'';boxes.appendChild(d)}}
-function ui(){var recStage=stage==='recovery',recForm=stage==='recform';
- boxes.hidden=recStage||recForm;pad.hidden=recStage||recForm;recBox.hidden=!recForm;
- action.hidden=recForm;forgot.hidden=stage!=='unlock';
- action.textContent=recStage?'I saved it \u2014 Continue':stage==='unlock'?'Unlock':stage==='reset'?'Set new PIN':'Continue'}
-function show(t){title.textContent=t;buf='';msg.textContent='';busy=false;ui();draw()}
-function open(){gate.hidden=true;document.body.style.overflow='';buf='';stage=''}
-function start(){var st=stored();gate.hidden=false;document.body.style.overflow='hidden';
- if(!st){stage='set';show('Create a 4-digit PIN')}
- else{stage='unlock';show('Enter PIN')}}
-function fail(t){msg.textContent=t;boxes.querySelectorAll('.pinBox').forEach(function(b){b.classList.add('err')});
- buf='';busy=true;clearTimeout(timer);timer=setTimeout(function(){busy=false;draw()},500)}
-function done(){if(busy)return;
- if(stage==='set'){if(buf.length<4)return fail('Enter 4 digits');first=buf;stage='confirm';show('Enter PIN again');return}
- if(stage==='confirm'){if(buf!==first){stage='set';first='';title.textContent='Create a 4-digit PIN';ui();return fail('PIN did not match. Try again')}
-  rec='';var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-  for(var i=0;i<8;i++)rec+=chars[Math.floor(Math.random()*chars.length)];
-  try{localStorage.setItem(PK,JSON.stringify({pin:hash(first),rec:hash(rec),len:4}))}catch(e){}
-  stage='recovery';buf='';msg.textContent='';
-  title.innerHTML='Recovery code \u2014 save it<br><b style="color:#e8c37a;font-size:26px;letter-spacing:.25em">'+rec+'</b><br><span style="font-size:13px">You need this code if you forget your PIN</span>';
-  ui();action.focus();return}
- if(stage==='recovery'){open();return}
- if(stage==='unlock'){var st=stored();
-  if(st&&hash(buf)===st.pin){open()}else fail('Wrong PIN. Try again');return}
- if(stage==='reset'){if(buf.length<4)return fail('Enter 4 digits');var st2=stored();
-  try{localStorage.setItem(PK,JSON.stringify({pin:hash(buf),rec:st2?st2.rec:'',len:4}))}catch(e){}
-  open();return}
-}
-function key(k){if(busy||stage==='recovery'||stage==='recform')return;
- if(k==='C'){buf=''}else if(k==='\u232B'){buf=buf.slice(0,-1)}
- else if(k==='\u2713'){done();return}
- else if(buf.length<(stage==='unlock'?6:4)){buf+=k;msg.textContent=''}
- draw();
- if(stage==='unlock'&&buf.length>=4){var st=stored(),len=st&&st.len?st.len:0;
-  if(st&&hash(buf)===st.pin){busy=true;setTimeout(function(){busy=false;done()},120)}
-  else if(len&&buf.length>=len){busy=true;setTimeout(function(){busy=false;done()},180)}
-  else if(buf.length===6){busy=true;setTimeout(function(){busy=false;done()},180)}}
- else if(buf.length===4&&(stage==='set'||stage==='confirm'||stage==='reset')){
-  busy=true;setTimeout(function(){busy=false;done()},180)}}
-['1','2','3','4','5','6','7','8','9','C','0','\u232B'].forEach(function(k){
- var b=document.createElement('button');b.type='button';b.textContent=k;b.setAttribute('aria-label',k==='\u232B'?'Delete':k);
- b.onclick=function(){key(k)};pad.appendChild(b)});
-action.onclick=function(){done()};
-forgot.onclick=function(){stage='recform';buf='';msg.textContent='';title.textContent='Enter recovery code';ui();
- setTimeout(function(){recInput.focus()},50)};
-document.getElementById('pinRecCancel').onclick=function(){stage='unlock';show('Enter PIN')};
-document.getElementById('pinAction2').onclick=function(){
- var code=recInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),st=stored();
- if(st&&st.rec&&hash(code)===st.rec){recInput.value='';stage='reset';show('Set a new 4-digit PIN')}
- else msg.textContent='Recovery code did not match'};
-recInput.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('pinAction2').click()});
-document.addEventListener('keydown',function(e){if(gate.hidden)return;
- if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter')key('✓')});
-start();
+try{localStorage.removeItem('zyraInteriorPinV2')}catch(e){}
 /* Swipe left/right = next/previous view (demo nav order), sheet swipe-down closes */
 var sx=0,sy=0;
 document.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchend',function(e){if(!gate.hidden)return;
+document.addEventListener('touchend',function(e){
  var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
  var modal=document.getElementById('modal');
  if(modal&&modal.classList.contains('open')){if(dy>90&&Math.abs(dy)>Math.abs(dx))closeModal();return}
