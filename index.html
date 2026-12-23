@@ -18,9 +18,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .themebtn{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none;padding:0}
 .themebtn:active{transform:scale(.94)}
 .themebtn svg{width:18px;height:18px}
-.totalbox{text-align:right}
-.totalbox span{display:block;font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
-.totalbox b{font-size:20px;color:var(--gold)}
 h1{font-size:20px;margin:6px 0 3px}
 .sub{color:var(--mut);font-size:14px;margin:0 0 13px;line-height:1.45}
 .bigadd{width:100%;border:0;border-radius:15px;padding:15px;font-size:16px;font-weight:800;color:#171207;background:linear-gradient(135deg,#f0d49a,var(--gold) 55%,var(--gold2));cursor:pointer;box-shadow:0 12px 30px rgba(217,184,120,.22)}
@@ -282,7 +279,7 @@ input:focus{border-color:var(--gold)}
 .mbox .menuitem{background:var(--card2);color:var(--txt);text-align:left}.mbox .menuitem.dangeritem{background:var(--dangerbg);color:var(--dangertxt)}
 .picklist{max-height:46dvh;overflow-y:auto;margin:4px -4px 2px;padding:0 4px}
 .pickrow{width:100%;display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card2)!important;color:var(--txt)!important;text-align:left;margin-top:8px!important}.pickrow small{display:block;color:var(--mut);font-weight:600;margin-top:2px}.pickrow .pickamt{color:var(--gold);font-weight:900;white-space:nowrap}.picksearch{margin:2px 0 4px}
-@media(max-width:360px){.filter{font-size:11.5px;padding:7px 2px}.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:12px 10px;font-size:14.5px}.logo{font-size:20px}.totalbox b{font-size:18px}}
+@media(max-width:360px){.filter{font-size:11.5px;padding:7px 2px}.tiles{grid-template-columns:1fr 1fr;gap:8px}.tile{padding:12px 10px;font-size:14.5px}.logo{font-size:20px}}
 @media(max-width:599px){.tile:last-child:nth-child(odd){grid-column:1/-1}}
 @media(min-width:600px){.tiles{grid-template-columns:repeat(3,1fr)}.chips{grid-template-columns:repeat(6,1fr)}}
 @page{size:A4;margin:19mm 13mm 15mm;
@@ -313,8 +310,7 @@ input:focus{border-color:var(--gold)}
 <div class="wrap">
   <header>
     <div class="logo">ZYRA<small>INTERIOR</small></div>
-    <div class="headright"><div class="totalbox"><span>Total</span><b id="headTotal">₹0</b></div>
-    <button class="themebtn" id="themeBtn" onclick="toggleTheme()" aria-label="Switch theme"></button></div>
+    <div class="headright"><button class="themebtn" id="themeBtn" onclick="toggleTheme()" aria-label="Switch theme"></button></div>
   </header>
   <main id="main"></main>
 </div>
@@ -456,7 +452,6 @@ function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');cl
 function groups(){const m=new Map();S.items.forEach(w=>{if(!m.has(w.room))m.set(w.room,[]);m.get(w.room).push(w)});return[...m.entries()]}
 function go(v){view=v;render();window.scrollTo(0,0)}
 function render(){
-  $('#headTotal').textContent=money(payable());
   $('#navHome').className='navbtn'+((view==='clients'||view==='clientForm'||view==='works')?' on':'');
   $('#navPayments').className='navbtn'+((view==='allPayments'||view==='payments')?' on':'');
   $('#navSheet').className='navbtn'+(view==='sheet'?' on':'');
@@ -592,7 +587,6 @@ function setItemAdjustment(workId,v,roomIdx){
   const wa=document.getElementById('workAmt-'+workId);if(wa)wa.textContent=money(workAmt(w));
   const works=S.items.filter(x=>x.room===w.room);
   const ra=document.getElementById('roomAmt'+roomIdx);if(ra)ra.textContent=money(roomAmt(works));
-  $('#headTotal').textContent=money(payable());
 }
 function summaryHTML(){
   const sub=grossTotal(),itemCut=itemAdjTotal(),cut=courtesyAmt(),paid=paidTotal(),bal=balanceTotal();
@@ -616,7 +610,6 @@ function summaryHTML(){
 function refreshSheetMoney(){
   const box=document.getElementById('sheetSummary');if(box)box.innerHTML=summaryHTML();
   const rb=document.getElementById('roundBox');if(rb)rb.innerHTML=roundControlsHTML();
-  $('#headTotal').textContent=money(payable());
   const pb=document.getElementById('sheetPayBtn');if(pb)pb.textContent='₹ Payments — Received '+money(paidTotal())+' · Balance '+money(balanceTotal());
 }
 function setDiscount(v){
