@@ -256,6 +256,11 @@ input:focus{border-color:var(--gold)}
 .roundmodes button.on,.roundopts button.on{border-color:var(--gold);background:var(--goldsoft);color:var(--goldtxt)}
 .roundfinal{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);font-weight:700}
 .roundfinal b{font-size:18px;color:var(--txt);white-space:nowrap}
+.itemadj{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:9px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.itemadj label{margin:0;font-size:13px}.itemadj small{display:block;color:var(--mut);font-weight:600;font-size:11.5px;line-height:1.4;margin-top:2px}
+.itemadj input{height:44px;text-align:right;font-weight:800}
+.sitemadj{display:flex;justify-content:space-between;gap:12px;margin:7px 0 3px 18px;padding:8px 10px;background:#fbf4df;border:1px solid #eadfc8;border-radius:10px;color:#7a5c14;font-size:13.5px}
+.sitemadj small{display:block;color:#9a865f;font-size:12px;margin-top:2px}.sitemadj b{color:#2e7d4f;white-space:nowrap}
 .sline.roundline{color:#7a5c14}.sline.roundline small{display:block;color:#9a865f;font-size:12px;margin-top:2px;font-weight:400}
 .sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
 .sharegrid button{border-radius:13px;height:48px;padding:0 7px;font-size:14.5px;white-space:nowrap;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--txt)}
@@ -335,11 +340,11 @@ const sampleItems=()=>[
 function normalizeItems(items){
   const out=[];
   for(const i of (Array.isArray(items)?items:[])){
-    if(i&&Array.isArray(i.parts)){out.push({id:i.id||uid('w'),room:i.room||'Other',work:i.work||'Work',parts:i.parts.filter(p=>p&&typeof p==='object').map(p=>({id:p.id||uid('p'),part:p.part||'',material:p.material||'',colour:p.colour||'',w:+p.w||0,wi:+p.wi||0,h:+p.h||0,hi:+p.hi||0,qty:+p.qty||1,rate:+p.rate||0}))})}
+    if(i&&Array.isArray(i.parts)){out.push({id:i.id||uid('w'),room:i.room||'Other',work:i.work||'Work',adjustment:Math.round(Math.max(0,+i.adjustment||0)),parts:i.parts.filter(p=>p&&typeof p==='object').map(p=>({id:p.id||uid('p'),part:p.part||'',material:p.material||'',colour:p.colour||'',w:+p.w||0,wi:+p.wi||0,h:+p.h||0,hi:+p.hi||0,qty:+p.qty||1,rate:+p.rate||0}))})}
     else if(i&&typeof i==='object'){ // old flat item -> one part; merge same room+work
       const part={id:i.id||uid('p'),part:i.part||'',material:i.material||'',colour:i.colour||'',w:+i.w||0,wi:+i.wi||0,h:+i.h||0,hi:+i.hi||0,qty:+i.qty||1,rate:+i.rate||0};
       const ex=out.find(x=>x.room===(i.room||'Other')&&x.work===(i.work||'Work'));
-      if(ex)ex.parts.push(part);else out.push({id:uid('w'),room:i.room||'Other',work:i.work||'Work',parts:[part]});
+      if(ex)ex.parts.push(part);else out.push({id:uid('w'),room:i.room||'Other',work:i.work||'Work',adjustment:Math.round(Math.max(0,+i.adjustment||0)),parts:[part]});
     }
   }
   return out.filter(w=>w.parts.length);
@@ -374,9 +379,13 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const sqft=p=>(+p.w+(+p.wi||0)/12)*(+p.h+(+p.hi||0)/12)*(+p.qty||1);
 const amt=p=>sqft(p)*(+p.rate||0);
-const workAmt=w=>w.parts.reduce((a,p)=>a+amt(p),0);
+const workGross=w=>w.parts.reduce((a,p)=>a+amt(p),0);
+const workAdj=w=>Math.min(Math.round(Math.max(0,+w.adjustment||0)),Math.round(workGross(w)));
+const workAmt=w=>workGross(w)-workAdj(w);
 const roomAmt=ws=>ws.reduce((a,w)=>a+workAmt(w),0);
 const total=()=>S.items.reduce((a,w)=>a+workAmt(w),0);
+const grossTotal=()=>S.items.reduce((a,w)=>a+workGross(w),0);
+const itemAdjTotal=()=>S.items.reduce((a,w)=>a+workAdj(w),0);
 const clientSubtotal=c=>c.items.reduce((a,w)=>a+workAmt(w),0);
 const clientDiscount=c=>Math.min(Math.round(Math.max(0,+c.discount||0)),Math.round(clientSubtotal(c)));
 const roundStepOf=c=>[100,500,1000].includes(+c.roundStep)?+c.roundStep:0;
@@ -536,21 +545,35 @@ function worksHTML(){
   <button class="bigadd" onclick="startAdd()">+ &nbsp;Add Measurement</button>`;
   if(S.sample&&S.items.length)h+=`<div class="samplebar"><span>Sample works shown for demo.</span><button onclick="askClear()">Clear sample</button></div>`;
   if(!S.items.length)return h+`<div class="empty">No works yet.<br>Tap <b>Add Measurement</b> to start.</div>`;
+  let roomIdx=0;
   for(const[room,works]of groups()){
-    h+=`<div class="room"><h2>${esc(room)}</h2><span>${money(roomAmt(works))}</span></div>`;
+    roomIdx++;
+    h+=`<div class="room"><h2>${esc(room)}</h2><span id="roomAmt${roomIdx}">${money(roomAmt(works))}</span></div>`;
     for(const w of works){
-      h+=`<div class="workcard"><div class="workhead"><div><h3>${esc(w.work)}</h3><p>${w.parts.length} part${w.parts.length>1?'s':''}</p></div><div class="amt">${money(workAmt(w))}</div></div>`;
+      h+=`<div class="workcard"><div class="workhead"><div><h3>${esc(w.work)}</h3><p>${w.parts.length} part${w.parts.length>1?'s':''}${workAdj(w)>0?' · after compliments':''}</p></div><div class="amt" id="workAmt-${w.id}">${money(workAmt(w))}</div></div>`;
       for(const p of w.parts)
         h+=`<div class="partrow" onclick="startEditPart('${w.id}','${p.id}')"><div><h4>${esc(partLabel(p))}</h4><p>${esc(p.material)}${p.colour?' · '+esc(p.colour):''}<br>${sizeTxt(p)}</p></div><div><div class="pamt">${money(amt(p))}</div><div class="tap">tap to edit</div></div></div>`;
-      h+=`<button class="addpart" onclick="startAddPart('${w.id}')">+ Add part to ${esc(w.work)}</button></div>`;
+      h+=`<div class="itemadj"><label for="adj-${w.id}">Adjustment for this item ₹<small>Only you see this. Sheet-la soft-a “With our compliments on ${esc(w.work)}” nu varum.</small></label>
+      <input id="adj-${w.id}" type="number" inputmode="numeric" min="0" step="1" placeholder="0" value="${workAdj(w)?workAdj(w):''}" oninput="setItemAdjustment('${w.id}',this.value,${roomIdx})" onchange="render()"></div>
+      <button class="addpart" onclick="startAddPart('${w.id}')">+ Add part to ${esc(w.work)}</button></div>`;
     }
   }
   h+=`<button class="clearbtn" onclick="askClear()">Clear all works</button>`;
   return h;
 }
+function setItemAdjustment(workId,v,roomIdx){
+  const w=S.items.find(x=>x.id===workId);if(!w)return;
+  let n=parseFloat(v);if(isNaN(n)||n<0)n=0;
+  w.adjustment=Math.min(Math.round(n),Math.round(workGross(w)));save();
+  const wa=document.getElementById('workAmt-'+workId);if(wa)wa.textContent=money(workAmt(w));
+  const works=S.items.filter(x=>x.room===w.room);
+  const ra=document.getElementById('roomAmt'+roomIdx);if(ra)ra.textContent=money(roomAmt(works));
+  $('#headTotal').textContent=money(payable());
+}
 function summaryHTML(){
-  const sub=total(),cut=courtesyAmt(),paid=paidTotal(),bal=balanceTotal();
+  const sub=grossTotal(),itemCut=itemAdjTotal(),cut=courtesyAmt(),paid=paidTotal(),bal=balanceTotal();
   let h=`<div class="sline"><span>Subtotal</span><b>${money(sub)}</b></div>
+  ${itemCut>0?`<div class="sline courtesy"><span>✦ Compliments on items<small>Shown softly under each item above.</small></span><b>− ${money(itemCut)}</b></div>`:''}
   ${cut>0?`<div class="sline courtesy"><span>✦ With our compliments<small>A little something from us, with thanks for trusting us.</small></span><b>− ${money(cut)}</b></div>`:''}
   ${roundAdj()<0?`<div class="sline roundline"><span>✦ Rounded down for you<small>To the nearest ${money(roundStepOf(S))} — a clean, final figure.</small></span><b>− ${money(-roundAdj())}</b></div>`:roundAdj()>0?`<div class="sline roundline"><span>Rounded to a neat figure<small>To the nearest ${money(roundStepOf(S))} — a clean, final figure.</small></span><b>+ ${money(roundAdj())}</b></div>`:''}`;
   if(paid>0){
@@ -701,6 +724,7 @@ function sheetHTML(){
       rows+=`<div class="swork"><span>${esc(w.work)}<span class="wmeta">${w.parts.length} part${w.parts.length!==1?'s':''} · ${fmtSq(workSqft(w))}</span></span><b>${money(workAmt(w))}</b></div>`;
       for(const p of w.parts)
         rows+=`<div class="spart"><div>${esc(partLabel(p))}<small><span class="sq">${fmtSq(sqft(p))}</span> · <span class="nowrap">${esc(p.material)}${p.colour?' · '+esc(p.colour):''}</span></small></div><b>${money(amt(p))}</b></div>`;
+      if(workAdj(w)>0)rows+=`<div class="sitemadj"><span>✦ With our compliments on ${esc(w.work)}<small>A little something on this item, with thanks.</small></span><b>− ${money(workAdj(w))}</b></div>`;
     }
   }
   return `<h1 class="noprint">Client Sheet</h1>${clientBarHTML()}<p class="sub noprint">This is what ${esc(clientName(S))} sees. Your rate is never shown.</p>
@@ -710,7 +734,7 @@ function sheetHTML(){
   <input id="clientPhone" type="tel" inputmode="tel" placeholder="e.g. 98765 43210" value="${esc(S.phone||'')}" oninput="S.phone=this.value;save()">
   <label for="discInput">Discount amount ₹ (optional, only you see this)</label>
   <input id="discInput" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 2000" value="${S.discount?esc(S.discount):''}" oninput="setDiscount(this.value)">
-  <p class="qsub" style="margin:8px 0 0">Amount only — no percentage. On the sheet it appears softly as “With our compliments”.</p>
+  <p class="qsub" style="margin:8px 0 0">Amount only — no percentage. On the sheet it appears softly as “With our compliments”. Item-wise adjustment: Home → Edit Parts → each item keela podalam, andha item keelaye soft-a varum.</p>
   <div class="roundbox" id="roundBox">${roundControlsHTML()}</div>
   <button class="ghost" id="sheetPayBtn" style="margin-top:12px" onclick="go('payments')">₹ Payments — Received ${money(paidTotal())} · Balance ${money(balanceTotal())}</button></div>
   <div class="sheet" id="sheetBox">
@@ -737,9 +761,11 @@ function sheetText(){
     for(const w of works){
       t+=`  ▸ ${w.work} (${w.parts.length} part${w.parts.length!==1?'s':''} · ${fmtSq(workSqft(w))}) — ${money(workAmt(w))}\n`;
       for(const p of w.parts)t+=`      • ${partLabel(p)} · ${fmtSq(sqft(p))}\n        ${p.material}${p.colour?' · '+p.colour:''} — ${money(amt(p))}\n`;
+      if(workAdj(w)>0)t+=`      ✦ With our compliments on ${w.work}: − ${money(workAdj(w))}\n        A little something on this item, with thanks.\n`;
     }
   }
-  t+=`\nSubtotal: ${money(total())}\n`;
+  t+=`\nSubtotal: ${money(grossTotal())}\n`;
+  if(itemAdjTotal()>0)t+=`✦ Compliments on items: − ${money(itemAdjTotal())}\n  Shown softly under each item above.\n`;
   if(courtesyAmt()>0)t+=`✦ With our compliments: − ${money(courtesyAmt())}\n  A little something from us, with thanks for trusting us.\n`;
   if(roundAdj()<0)t+=`✦ Rounded down for you: − ${money(-roundAdj())}\n  To the nearest ${money(roundStepOf(S))} — a clean, final figure.\n`;
   else if(roundAdj()>0)t+=`Rounded to a neat figure: + ${money(roundAdj())}\n  To the nearest ${money(roundStepOf(S))} — a clean, final figure.\n`;
@@ -861,7 +887,7 @@ function saveWork(force){const d=W.d,z=readSize();
   let w=W.workId?S.items.find(x=>x.id===W.workId):null;
   if(!w){const room=roomName(d),work=workName(d);
     w=S.items.find(x=>x.room===room&&x.work===work);
-    if(!w){w={id:uid('w'),room,work,parts:[]};S.items.push(w)}}
+    if(!w){w={id:uid('w'),room,work,adjustment:0,parts:[]};S.items.push(w)}}
   if(W.partId){const ix=w.parts.findIndex(p=>p.id===W.partId);if(ix>=0)w.parts[ix]=part;else w.parts.push(part)}
   else w.parts.push(part);
   S.sample=false;save();
