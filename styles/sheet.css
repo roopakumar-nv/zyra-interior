@@ -1,0 +1,26 @@
+/* Client Sheet: always white print-friendly paper, amounts only (no rates). */
+.sheet{background:#ffffff;color:#17202b;border-radius:15px;padding:20px 17px;border:1px solid rgba(20,30,50,.12);
+  box-shadow:var(--shadow)}
+.sheet .s-brand{font-family:Sora;font-weight:800;font-size:15px;letter-spacing:.26em;
+  background:linear-gradient(100deg,#0c8d82,#6654e0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sheet h1{font-size:20px;margin-top:10px;letter-spacing:-.02em}
+.sheet .s-meta{font-size:11.5px;color:#5d6b7d;margin-top:5px;line-height:1.6}
+.sheet .s-sec{margin-top:18px;padding-top:13px;border-top:1px solid #e3e8ef}
+.sheet .s-room{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0c8d82;margin-bottom:9px}
+.sheet .s-item{margin-bottom:10px}
+.sheet .s-item:last-child{margin-bottom:0}
+.sheet .s-line{display:flex;align-items:baseline;gap:8px;font-size:12.5px;padding:3px 0}
+.sheet .s-line .n{flex:1;min-width:0}
+.sheet .s-line .q{color:#667588;font-size:11.5px;white-space:nowrap}
+.sheet .s-line .a{font-weight:700;min-width:74px;text-align:right;font-variant-numeric:tabular-nums}
+.sheet .s-child{padding-left:12px;color:#526174;font-size:11.5px}
+.sheet .s-total{margin-top:18px;padding-top:13px;border-top:1px solid #dce3ec;font-size:13px}
+.sheet .t-row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-variant-numeric:tabular-nums}
+.sheet .t-row.net{font-family:Sora;font-weight:800;font-size:16px;margin-top:7px;padding-top:9px;border-top:1px solid #dce3ec}
+.sheet .compliment{color:#0c8d82;font-weight:600;font-size:12px;margin-top:4px}
+.sheet .s-room-sub{display:flex;justify-content:space-between;gap:10px;margin-top:9px;padding-top:7px;
+  border-top:1px dashed #dce3ec;font-size:12px;font-weight:700;color:#17202b;font-variant-numeric:tabular-nums}
+.sheet .s-room-sub .area{font-weight:500;color:#667588;margin-left:auto}
+.sheet .s-note{font-size:10.5px;color:#7b8796;margin-top:16px;line-height:1.5;border-top:1px dashed #dce3ec;padding-top:10px}
+.sheet-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sheet-actions .btn{flex:1 1 120px}

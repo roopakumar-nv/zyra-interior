@@ -1,0 +1,19 @@
+/* Theme colors: dark aurora + light option. Idhu mattum maathina colors ellam maarum. */
+:root{
+  --bg:#07090e; --shell:rgba(13,17,25,.82); --panel:rgba(255,255,255,.05);
+  --panel2:rgba(255,255,255,.085); --line:rgba(255,255,255,.11);
+  --text:#f2f6f8; --muted:#9aa8b4; --faint:#6b7a88;
+  --teal:#3fd8c7; --violet:#8b7cf6; --green:#4ade80; --red:#fb7185;
+  --cta:linear-gradient(100deg,#2fd3c1,#8474f5); --ctaText:#071016;
+  --shadow:0 16px 44px rgba(0,0,0,.45);
+  --glow1:rgba(63,216,199,.22); --glow2:rgba(139,124,246,.24);
+}
+:root[data-theme="light"]{
+  --bg:#f3f6fa; --shell:rgba(255,255,255,.94); --panel:rgba(255,255,255,.9);
+  --panel2:#eef2f8; --line:rgba(18,34,56,.12);
+  --text:#141c2a; --muted:#5d6b7d; --faint:#8896a6;
+  --teal:#0c8d82; --violet:#6654e0; --green:#15803d; --red:#be123c;
+  --cta:linear-gradient(100deg,#0d9488,#6b59e6); --ctaText:#ffffff;
+  --shadow:0 12px 32px rgba(24,38,66,.10);
+  --glow1:rgba(13,148,136,.12); --glow2:rgba(107,89,230,.14);
+}
